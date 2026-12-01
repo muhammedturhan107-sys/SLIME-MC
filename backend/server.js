@@ -14,6 +14,7 @@ const SESSION_TTL_MS = 4 * 60 * 60 * 1000;
 const sessions = new Map();
 const dataDir = path.join(__dirname, "data");
 const announcementsFile = path.join(dataDir, "announcements.json");
+const updatesFile = path.join(dataDir, "updates.json");
 
 fs.mkdirSync(dataDir, { recursive: true });
 if (!fs.existsSync(announcementsFile)) fs.writeFileSync(announcementsFile, "[]\n");
@@ -44,7 +45,7 @@ function readAnnouncements() {
     return Array.isArray(value) ? value : [];
   } catch { return []; }
 }
-function writeAnnouncements(items) {
+function readUpdates() {\n  try { const value = JSON.parse(fs.readFileSync(updatesFile, "utf8")); return value && typeof value === "object" && !Array.isArray(value) ? value : null; } catch { return null; }\n}\nfunction writeUpdates(value) {\n  const temp = updatesFile + ".tmp";\n  fs.writeFileSync(temp, JSON.stringify(value, null, 2) + "\\n", { mode: 0o600 });\n  fs.renameSync(temp, updatesFile);\n}\nfunction writeAnnouncements(items) {
   const temp = announcementsFile + ".tmp";
   fs.writeFileSync(temp, JSON.stringify(items, null, 2) + "\n", { mode: 0o600 });
   fs.renameSync(temp, announcementsFile);
@@ -60,7 +61,7 @@ function requireAdmin(req, res, next) {
   next();
 }
 app.get("/health", (_req, res) => res.json({ ok: true, service: "SLIME MC Backend" }));
-app.get("/api/announcements", (_req, res) => res.json(readAnnouncements()));
+app.get("/api/announcements", (_req, res) => res.json(readAnnouncements()));\napp.get("/api/updates/manifest", (_req, res) => { const manifest = readUpdates(); if (!manifest) return res.status(500).json({ error: "Güncelleme manifesti okunamadı." }); res.set("Cache-Control", "no-store"); res.json(manifest); });
 app.post("/api/admin/auth", rateLimit({ windowMs: 60000, max: 5 }), (req, res) => {
   if (!ADMIN_HASH) return res.status(503).json({ error: "Admin doğrulaması henüz yapılandırılmadı." });
   const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
@@ -75,7 +76,7 @@ app.post("/api/admin/logout", requireAdmin, (req, res) => {
   sessions.delete(req.headers["x-slime-session"]);
   res.json({ ok: true });
 });
-app.get("/api/admin/announcements", requireAdmin, (_req, res) => res.json(readAnnouncements()));
+app.get("/api/admin/announcements", requireAdmin, (_req, res) => res.json(readAnnouncements()));\napp.get("/api/admin/updates/manifest", requireAdmin, (_req, res) => res.json(readUpdates()));\napp.put("/api/admin/updates/manifest", requireAdmin, (req, res) => {\n  const body = req.body || {};\n  const version = typeof body.version === "string" ? body.version.trim().slice(0, 32) : "";\n  const notes = typeof body.releaseNotes === "string" ? body.releaseNotes.trim().slice(0, 3000) : "";\n  const apkUrl = body.fullApk?.url == null || body.fullApk.url === "" ? null : String(body.fullApk.url).trim();\n  const sha256 = body.fullApk?.sha256 == null || body.fullApk.sha256 === "" ? null : String(body.fullApk.sha256).trim().toLowerCase();\n  if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(version)) return res.status(400).json({ error: "Sürüm biçimi 1.2.3 şeklinde olmalı." });\n  if (!notes) return res.status(400).json({ error: "Sürüm notları gerekli." });\n  if (apkUrl && (!apkUrl.startsWith("https://") || apkUrl.length > 2048)) return res.status(400).json({ error: "APK bağlantısı HTTPS olmalı." });\n  if (sha256 && !/^[a-f0-9]{64}$/.test(sha256)) return res.status(400).json({ error: "SHA-256 64 karakterlik hex değer olmalı." });\n  if (apkUrl && !sha256) return res.status(400).json({ error: "APK bağlantısı verdiğinde SHA-256 da gerekli." });\n  const previous = readUpdates() || {};\n  const manifest = { product: "SLIME MC", channel: "stable", version, build: Math.max(1, Number(body.build) || 1), minimumLauncherVersion: typeof body.minimumLauncherVersion === "string" ? body.minimumLauncherVersion.slice(0, 32) : "1.0.0", publishedAt: new Date().toISOString(), releaseNotes: notes, patches: Array.isArray(body.patches) ? body.patches.slice(0, 20) : [], fullApk: { required: true, url: apkUrl, sha256 } };\n  writeUpdates(manifest);\n  res.json({ ok: true, manifest, previousVersion: previous.version || null });\n});
 app.post("/api/admin/announcements", requireAdmin, (req, res) => {
   const title = typeof req.body?.title === "string" ? req.body.title.trim().slice(0, 100) : "";
   const body = typeof req.body?.body === "string" ? req.body.body.trim().slice(0, 2000) : "";
