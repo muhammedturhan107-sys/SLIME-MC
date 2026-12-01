@@ -101,7 +101,7 @@ function requireStaffPermission(permission) {
 }
 function redactSensitive(text) {
   return String(text || "")
-    .replace(/(?i)(access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password|authorization)\\s*[:=]\\s*[^\\s,;]+/g, "$1=[REDACTED]")
+    .replace(/(access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password|authorization)\\s*[:=]\\s*[^\\s,;]+/gi, "$1=[REDACTED]")
     .replace(/Bearer\\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer [REDACTED]");
 }
 \napp.get("/health", (_req, res) => res.json({ ok: true, service: "SLIME MC Backend" }));
