@@ -214,6 +214,52 @@ g=g.replace(marker,method+marker,1)
 game.write_text(g)
 PY
 
+# Install the live announcement client and connect the launcher news button.
+cp "$KIT/catalog/SlimeAnnouncements.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeAnnouncements.java"
+python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/fragments/MainMenuFragment.java" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+if 'import git.artdeell.mojo.SlimeAnnouncements;' not in s:
+    s=s.replace('import git.artdeell.mojo.CustomControlsActivity;','import git.artdeell.mojo.CustomControlsActivity;\\nimport git.artdeell.mojo.SlimeAnnouncements;')
+old='mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));'
+new='mNewsButton.setOnClickListener(v -> SlimeAnnouncements.open(requireActivity()));'
+if old in s: s=s.replace(old,new,1)
+elif new not in s: raise SystemExit("SLIME announcements: news button listener not found")
+old_resume='''    public void onResume() {
+        super.onResume();
+        ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+    }'''
+new_resume='''    public void onResume() {
+        super.onResume();
+        ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+        SlimeAnnouncements.checkNew(requireActivity());
+    }'''
+if old_resume in s: s=s.replace(old_resume,new_resume,1)
+elif new_resume not in s: raise SystemExit("SLIME announcements: onResume insertion point not found")
+p.write_text(s)
+PY
+python3 - "$APP/res/layout/fragment_launcher.xml" "$APP/res/layout-land/fragment_launcher.xml" <<'PY'
+from pathlib import Path
+import re,sys
+for name in sys.argv[1:]:
+    p=Path(name); s=p.read_text()
+    pattern=r'<Button\\s+android:id="@\\+id/news_button"[^>]*/>'
+    match=re.search(pattern,s,re.S)
+    if not match:
+        raise SystemExit(f"SLIME announcements: news button not found in {p}")
+    replacement='''<Button
+            android:id="@+id/news_button"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="DUYURULAR"
+            android:textSize="10sp"
+            android:visibility="visible"/>'''
+    s=s[:match.start()]+replacement+s[match.end():]
+    p.write_text(s)
+PY
+
 # Replace the upstream MJLauncher fallback icon used beside Minecraft instances.
 python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/instances/InstanceIconProvider.java" <<'PY'
 from pathlib import Path
