@@ -15,9 +15,13 @@ const sessions = new Map();
 const dataDir = path.join(__dirname, "data");
 const announcementsFile = path.join(dataDir, "announcements.json");
 const updatesFile = path.join(dataDir, "updates.json");
+const staffFile = path.join(dataDir, "staff.json");
+const crashFile = path.join(dataDir, "crash-reports.json");
 
 fs.mkdirSync(dataDir, { recursive: true });
 if (!fs.existsSync(announcementsFile)) fs.writeFileSync(announcementsFile, "[]\n");
+if (!fs.existsSync(staffFile)) fs.writeFileSync(staffFile, "[]\\n");
+if (!fs.existsSync(crashFile)) fs.writeFileSync(crashFile, "[]\\n");
 if (!fs.existsSync(updatesFile)) fs.writeFileSync(updatesFile, JSON.stringify({
   product: "SLIME MC", channel: "stable", version: "1.0.0", build: 1,
   minimumLauncherVersion: "1.0.0", publishedAt: null,
@@ -64,7 +68,7 @@ function readUpdates() {
 function requireAdmin(req, res, next) {
   const sid = req.headers["x-slime-session"];
   const session = typeof sid === "string" ? sessions.get(sid) : null;
-  if (!session || session.expiresAt < Date.now()) {
+  if (!session || session.role !== "owner" || session.expiresAt < Date.now()) {
     if (sid) sessions.delete(sid);
     return res.status(401).json({ error: "Admin oturumu gerekli." });
   }
@@ -72,7 +76,35 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-app.get("/health", (_req, res) => res.json({ ok: true, service: "SLIME MC Backend" }));
+
+function readStaff() {
+  const value = readJson(staffFile, []);
+  return Array.isArray(value) ? value : [];
+}
+function readCrashReports() {
+  const value = readJson(crashFile, []);
+  return Array.isArray(value) ? value : [];
+}
+function requireStaffPermission(permission) {
+  return (req, res, next) => {
+    const sid = req.headers["x-slime-session"];
+    const session = typeof sid === "string" ? sessions.get(sid) : null;
+    if (!session || session.expiresAt < Date.now() ||
+        (session.role !== "staff" && session.role !== "owner") ||
+        (session.role === "staff" && !session.permissions?.includes(permission))) {
+      return res.status(403).json({ error: "Bu işlem için yetkin yok." });
+    }
+    session.expiresAt = Date.now() + SESSION_TTL_MS;
+    req.slimeSession = session;
+    next();
+  };
+}
+function redactSensitive(text) {
+  return String(text || "")
+    .replace(/(?i)(access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password|authorization)\\s*[:=]\\s*[^\\s,;]+/g, "$1=[REDACTED]")
+    .replace(/Bearer\\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer [REDACTED]");
+}
+\napp.get("/health", (_req, res) => res.json({ ok: true, service: "SLIME MC Backend" }));
 app.get("/api/announcements", (_req, res) => {
   res.set("Cache-Control", "no-store");
   res.json(readAnnouncements());
@@ -90,7 +122,7 @@ app.post("/api/admin/auth", rateLimit({ windowMs: 60000, max: 5 }), (req, res) =
   const suppliedHash = crypto.createHash("sha256").update(token, "utf8").digest("hex");
   if (!safeEqualHex(suppliedHash, ADMIN_HASH)) return res.status(401).json({ error: "Admin dosyası doğrulanamadı." });
   const sessionId = crypto.randomBytes(32).toString("base64url");
-  sessions.set(sessionId, { expiresAt: Date.now() + SESSION_TTL_MS });
+  sessions.set(sessionId, { role: "owner", expiresAt: Date.now() + SESSION_TTL_MS });
   res.json({ ok: true, session: sessionId, expiresInSeconds: SESSION_TTL_MS / 1000 });
 });
 app.post("/api/admin/logout", requireAdmin, (req, res) => {
@@ -159,4 +191,83 @@ app.get("/api/catalog/curseforge/search", rateLimit({ windowMs: 60000, max: 60 }
     res.status(502).json({ error: "CurseForge servisine şu anda ulaşılamıyor." });
   }
 });
-app.listen(PORT, "0.0.0.0", () => console.log("SLIME MC backend listening on port " + PORT));
+
+app.post("/api/admin/staff", requireAdmin, (req, res) => {
+  const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+  const permissions = Array.isArray(req.body?.permissions)
+    ? [...new Set(req.body.permissions.filter(p => ["view_crashes", "view_servers"].includes(p)))]
+    : ["view_crashes"];
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) {
+    return res.status(400).json({ error: "Minecraft kullanıcı adı 3-16 karakter olmalı." });
+  }
+  const staff = readStaff();
+  if (staff.some(item => item.username.toLowerCase() === username.toLowerCase())) {
+    return res.status(409).json({ error: "Bu kullanıcı zaten yetkili." });
+  }
+  const accessCode = crypto.randomBytes(18).toString("base64url");
+  staff.push({
+    id: crypto.randomUUID(), username, codeHash: crypto.createHash("sha256").update(accessCode).digest("hex"),
+    permissions, createdAt: new Date().toISOString()
+  });
+  writeJson(staffFile, staff);
+  res.status(201).json({ ok: true, username, accessCode, permissions,
+    warning: "Bu kod yalnızca şimdi gösterilir. Güvenli kanaldan ilet." });
+});
+app.get("/api/admin/staff", requireAdmin, (_req, res) => {
+  res.json(readStaff().map(({ id, username, permissions, createdAt }) => ({ id, username, permissions, createdAt })));
+});
+app.delete("/api/admin/staff/:id", requireAdmin, (req, res) => {
+  const staff = readStaff();
+  const next = staff.filter(item => item.id !== req.params.id);
+  if (next.length === staff.length) return res.status(404).json({ error: "Yetkili bulunamadı." });
+  writeJson(staffFile, next);
+  res.json({ ok: true });
+});
+app.post("/api/staff/auth", rateLimit({ windowMs: 60000, max: 8 }), (req, res) => {
+  const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+  const accessCode = typeof req.body?.accessCode === "string" ? req.body.accessCode.trim() : "";
+  if (!username || accessCode.length < 20 || accessCode.length > 128) {
+    return res.status(401).json({ error: "Yetkili bilgileri geçersiz." });
+  }
+  const hash = crypto.createHash("sha256").update(accessCode).digest("hex");
+  const member = readStaff().find(item => item.username.toLowerCase() === username.toLowerCase() &&
+    safeEqualHex(item.codeHash, hash));
+  if (!member) return res.status(401).json({ error: "Yetkili bilgileri doğrulanamadı." });
+  const sessionId = crypto.randomBytes(32).toString("base64url");
+  sessions.set(sessionId, { role: "staff", username: member.username,
+    permissions: member.permissions, expiresAt: Date.now() + SESSION_TTL_MS });
+  res.json({ ok: true, session: sessionId, username: member.username,
+    permissions: member.permissions, expiresInSeconds: SESSION_TTL_MS / 1000 });
+});
+app.get("/api/staff/me", requireStaffPermission("view_crashes"), (req, res) => {
+  res.json({ ok: true, role: req.slimeSession.role, username: req.slimeSession.username || "owner",
+    permissions: req.slimeSession.permissions || ["*"] });
+});
+app.post("/api/crash-reports", rateLimit({ windowMs: 60000, max: 8 }), (req, res) => {
+  const body = req.body || {};
+  const log = redactSensitive(typeof body.log === "string" ? body.log : "").slice(0, 48000);
+  if (!log.trim()) return res.status(400).json({ error: "Çökme günlüğü boş." });
+  const report = {
+    id: crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase(),
+    createdAt: new Date().toISOString(),
+    launcherVersion: String(body.launcherVersion || "unknown").slice(0, 32),
+    minecraftVersion: String(body.minecraftVersion || "unknown").slice(0, 32),
+    device: String(body.device || "unknown").slice(0, 80),
+    log
+  };
+  const reports = readCrashReports();
+  reports.unshift(report);
+  writeJson(crashFile, reports.slice(0, 100));
+  res.status(201).json({ ok: true, reportId: report.id,
+    message: "Rapor alındı. Bu kodu SLIME MC desteğine ilet." });
+});
+app.get("/api/admin/crashes", requireAdmin, (_req, res) => {
+  res.json(readCrashReports().map(({ id, createdAt, launcherVersion, minecraftVersion, device }) =>
+    ({ id, createdAt, launcherVersion, minecraftVersion, device })));
+});
+app.get("/api/admin/crashes/:id", requireAdmin, (req, res) => {
+  const report = readCrashReports().find(item => item.id === req.params.id);
+  if (!report) return res.status(404).json({ error: "Çökme raporu bulunamadı." });
+  res.json(report);
+});
+\napp.listen(PORT, "0.0.0.0", () => console.log("SLIME MC backend listening on port " + PORT));
