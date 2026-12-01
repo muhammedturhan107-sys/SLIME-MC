@@ -173,7 +173,7 @@ wrapped='''    private final ExtraListener<Boolean> mLaunchGameListener = (key, 
             if (!online) {
                 new AlertDialog.Builder(this)
                         .setTitle("SLIME MC sunucusuna ulaşılamadı")
-                        .setMessage("3 bağlantı denemesi başarısız oldu. Sunucu adresini ve internet bağlantını kontrol et.\n\n" + detail)
+                        .setMessage("3 bağlantı denemesi başarısız oldu. Sunucu adresini ve internet bağlantını kontrol et.\\n\\n" + detail)
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
                 return;
