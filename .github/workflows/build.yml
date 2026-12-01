@@ -1,3 +1,4 @@
+
 name: SlimeMC APK
 
 on:
@@ -6,30 +7,37 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/checkout@v4
+    steps:
+      - name: SLIME MC deposunu indir
+        uses: actions/checkout@v4
+
+      - name: MojoLauncher kaynak kodunu indir
+        uses: actions/checkout@v4
         with:
           repository: MojoLauncher/MojoLauncher
           path: mojo
           submodules: recursive
 
-      - uses: actions/setup-java@v4
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: SlimeMC yamasi
+      - name: SLIME MC ozellestirmelerini uygula
         run: bash patch.sh "$PWD/mojo" "$PWD"
 
       - name: APK derle
         working-directory: mojo
         run: |
           chmod +x gradlew
-          ./gradlew :app_pojavlauncher:assembleDebug
+          ./gradlew :app_mojo:assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: APK dosyasini yayinla
+        uses: actions/upload-artifact@v4
         with:
           name: SlimeMC-apk
-          path: mojo/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          path: mojo/app_mojo/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
