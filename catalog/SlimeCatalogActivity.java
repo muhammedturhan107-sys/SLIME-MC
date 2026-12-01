@@ -124,10 +124,11 @@ public final class SlimeCatalogActivity extends AppCompatActivity {
         if (term.isEmpty()) { status.setText("Aramak istediğin içeriğin adını yaz."); return; }
         status.setText("Katalog aranıyor…");
         results.removeAllViews();
+        final String typeValue = selectedType();
+        final boolean curse = provider.getSelectedItemPosition() == 1;
+        final String loaderValue = selectedLoader();
         worker.execute(() -> {
             try {
-                String typeValue = selectedType();
-                boolean curse = provider.getSelectedItemPosition() == 1;
                 String raw;
                 if (curse) {
                     int classId = typeValue.equals("resourcepack") ? 12 :
@@ -201,7 +202,7 @@ public final class SlimeCatalogActivity extends AppCompatActivity {
                     String version = instance == null ? "" : instance.versionId;
                     String query = "";
                     if (!version.isEmpty()) query += "game_versions=" + encode("[\"" + version + "\"]");
-                    if (projectType.equals("mod")) query += (query.isEmpty() ? "" : "&") + "loaders=" + encode("[\"" + selectedLoader() + "\"]");
+                    if (projectType.equals("mod")) query += (query.isEmpty() ? "" : "&") + "loaders=" + encode("[\"" + loaderValue + "\"]");
                     if (projectType.equals("plugin")) query += (query.isEmpty() ? "" : "&") + "loaders=" + encode("[\"paper\"]");
                     String endpoint = "https://api.modrinth.com/v2/project/" + encode(id) + "/version" + (query.isEmpty() ? "" : "?" + query);
                     JSONArray versions = new JSONArray(httpGet(endpoint));
@@ -225,7 +226,11 @@ public final class SlimeCatalogActivity extends AppCompatActivity {
         if (instance != null && projectType.equals("mod")) target = new File(instance.getGameDirectory(), "mods");
         else if (instance != null && projectType.equals("resourcepack")) target = new File(instance.getGameDirectory(), "resourcepacks");
         else if (instance != null && projectType.equals("shader")) target = new File(instance.getGameDirectory(), "shaderpacks");
-        else target = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "SLIME-MC/" + folderName(projectType));
+        else {
+            File downloads = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (downloads == null) downloads = getFilesDir();
+            target = new File(downloads, "SLIME-MC/" + folderName(projectType));
+        }
         if (!target.exists() && !target.mkdirs()) throw new IOException("Hedef klasör oluşturulamadı.");
         String safe = filename.replaceAll("[^A-Za-z0-9._-]", "_");
         File output = new File(target, safe);
