@@ -30,6 +30,7 @@ public final class SlimeCatalogActivity extends AppCompatActivity {
     private Spinner provider, type, loader;
     private TextView status;
     private Instance instance;
+    private String loaderForSearch = "fabric";
 
     @Override protected void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
@@ -126,7 +127,7 @@ public final class SlimeCatalogActivity extends AppCompatActivity {
         results.removeAllViews();
         final String typeValue = selectedType();
         final boolean curse = provider.getSelectedItemPosition() == 1;
-        final String loaderValue = selectedLoader();
+        loaderForSearch = selectedLoader();
         worker.execute(() -> {
             try {
                 String raw;
@@ -202,7 +203,7 @@ public final class SlimeCatalogActivity extends AppCompatActivity {
                     String version = instance == null ? "" : instance.versionId;
                     String query = "";
                     if (!version.isEmpty()) query += "game_versions=" + encode("[\"" + version + "\"]");
-                    if (projectType.equals("mod")) query += (query.isEmpty() ? "" : "&") + "loaders=" + encode("[\"" + loaderValue + "\"]");
+                    if (projectType.equals("mod")) query += (query.isEmpty() ? "" : "&") + "loaders=" + encode("[\"" + loaderForSearch + "\"]");
                     if (projectType.equals("plugin")) query += (query.isEmpty() ? "" : "&") + "loaders=" + encode("[\"paper\"]");
                     String endpoint = "https://api.modrinth.com/v2/project/" + encode(id) + "/version" + (query.isEmpty() ? "" : "?" + query);
                     JSONArray versions = new JSONArray(httpGet(endpoint));
