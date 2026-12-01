@@ -7,7 +7,7 @@ STRINGS="$APP/res/values/strings.xml"
 COLORS="$APP/res/values/colors.xml"
 MANIFEST="$APP/AndroidManifest.xml"
 ASSETS="$APP/assets"
-for f in "$STRINGS" "$COLORS" "$MANIFEST" "$KIT/logo.svg" "$KIT/default.json" "$KIT/launcher_home.xml"; do
+for f in "$STRINGS" "$COLORS" "$MANIFEST" "$KIT/logo.svg" "$KIT/default.json" "$KIT/launcher_home.xml" "$KIT/launcher_home_portrait.xml" "$KIT/launcher_shell.xml" "$KIT/android-res/slime_settings.xml"; do
   test -f "$f" || { echo "[ERROR] Required file missing: $f"; exit 1; }
 done
 python3 - "$APP/res" <<'PY'
@@ -55,8 +55,11 @@ cat > "$APP/res/drawable/slime_panel_button.xml" <<'XML'
     </item>
 </ripple>
 XML
-cp "$KIT/launcher_home.xml" "$APP/res/layout/fragment_launcher.xml"
+cp "$KIT/launcher_home_portrait.xml" "$APP/res/layout/fragment_launcher.xml"
 cp "$KIT/launcher_home.xml" "$APP/res/layout-land/fragment_launcher.xml"
+cp "$KIT/launcher_shell.xml" "$APP/res/layout/activity_mojo_ui.xml"
+cp "$KIT/launcher_shell.xml" "$APP/res/layout-land/activity_mojo_ui.xml"
+cp "$KIT/android-res/slime_settings.xml" "$APP/res/drawable/slime_settings.xml"
 python3 - "$MANIFEST" <<'PY'
 from pathlib import Path
 import re,sys
