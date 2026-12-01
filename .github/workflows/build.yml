@@ -1,0 +1,35 @@
+name: SlimeMC APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: MojoLauncher/MojoLauncher
+          path: mojo
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: SlimeMC yamasi
+        run: bash patch.sh "$PWD/mojo" "$PWD"
+
+      - name: APK derle
+        working-directory: mojo
+        run: |
+          chmod +x gradlew
+          ./gradlew :app_pojavlauncher:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SlimeMC-apk
+          path: mojo/app_pojavlauncher/build/outputs/apk/debug/*.apk
