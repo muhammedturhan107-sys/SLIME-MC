@@ -35,6 +35,26 @@ for name,value in palette.items():
 p.write_text(s)
 PY
 mkdir -p "$APP/res/layout" "$APP/res/layout-land" "$APP/res/drawable" "$APP/res/drawable-nodpi"
+cat > "$APP/res/drawable/slime_panel.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#151D27"/>
+    <stroke android:width="1dp" android:color="#344C43"/>
+    <corners android:radius="16dp"/>
+</shape>
+XML
+cat > "$APP/res/drawable/slime_panel_button.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#5539E879">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#1B2A26"/>
+            <stroke android:width="1dp" android:color="#3A9B69"/>
+            <corners android:radius="10dp"/>
+        </shape>
+    </item>
+</ripple>
+XML
 cp "$KIT/launcher_home.xml" "$APP/res/layout/fragment_launcher.xml"
 cp "$KIT/launcher_home.xml" "$APP/res/layout-land/fragment_launcher.xml"
 python3 - "$MANIFEST" <<'PY'
