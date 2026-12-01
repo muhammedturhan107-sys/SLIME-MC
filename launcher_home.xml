@@ -190,6 +190,13 @@
             android:textSize="10sp"
             android:drawableStart="@drawable/ic_px_gamepad"/>
         <com.kdt.mcgui.LauncherMenuButton
+            android:id="@+id/catalog_button"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="MOD KATALOĞU"
+            android:textSize="10sp"/>
+        <com.kdt.mcgui.LauncherMenuButton
             android:id="@+id/install_jar_button"
             android:layout_width="0dp"
             android:layout_height="match_parent"
