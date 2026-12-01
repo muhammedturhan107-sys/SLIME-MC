@@ -150,14 +150,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="Henüz sunucu seçilmedi"
+                android:text="slimemc.mangoohost.live"
                 android:textColor="@color/primary_text"
                 android:textSize="12sp"/>
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="Sunucu listesi ve canlı oyuncu sayısı sonraki modülde bağlanacak."
+                android:text="OYNA tuşu sunucu durumunu üç kez kontrol eder ve desteklenen sürümlerde otomatik bağlanır."
                 android:textColor="@color/secondary_text"
                 android:textSize="10sp"/>
         </LinearLayout>
