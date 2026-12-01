@@ -20,8 +20,8 @@ const crashFile = path.join(dataDir, "crash-reports.json");
 
 fs.mkdirSync(dataDir, { recursive: true });
 if (!fs.existsSync(announcementsFile)) fs.writeFileSync(announcementsFile, "[]\n");
-if (!fs.existsSync(staffFile)) fs.writeFileSync(staffFile, "[]\\n");
-if (!fs.existsSync(crashFile)) fs.writeFileSync(crashFile, "[]\\n");
+if (!fs.existsSync(staffFile)) fs.writeFileSync(staffFile, "[]\n");
+if (!fs.existsSync(crashFile)) fs.writeFileSync(crashFile, "[]\n");
 if (!fs.existsSync(updatesFile)) fs.writeFileSync(updatesFile, JSON.stringify({
   product: "SLIME MC", channel: "stable", version: "1.0.0", build: 1,
   minimumLauncherVersion: "1.0.0", publishedAt: null,
@@ -101,8 +101,8 @@ function requireStaffPermission(permission) {
 }
 function redactSensitive(text) {
   return String(text || "")
-    .replace(/(access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password|authorization)\\s*[:=]\\s*[^\\s,;]+/gi, "$1=[REDACTED]")
-    .replace(/Bearer\\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer [REDACTED]");
+    .replace(/(access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password|authorization)\s*[:=]\s*[^\s,;]+/gi, "$1=[REDACTED]")
+    .replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer [REDACTED]");
 }
 \napp.get("/health", (_req, res) => res.json({ ok: true, service: "SLIME MC Backend" }));
 app.get("/api/announcements", (_req, res) => {
