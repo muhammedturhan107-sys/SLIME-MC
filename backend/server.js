@@ -364,10 +364,10 @@ app.post("/api/admin/servers", requireAdmin, rateLimit({ windowMs: 60000, max: 3
       nestId = Number(map[software].nestId || nestId);
       dockerImage = String(map[software].dockerImage || dockerImage);
       startup = String(map[software].startup || startup);
-    } else if (software !== "paper" && Object.keys(map).length) {
-      return res.status(400).json({ error: software + " için PTERO_EGG_MAP_JSON içinde egg tanımı yok." });
+    } else if (software !== "paper") {
+      return res.status(400).json({ error: software + " için PTERO_EGG_MAP_JSON içinde egg tanımı yapılandırılmalı." });
     }
-    const egg = await pteroRequest("/api/application/nests/" + nestId + "/eggs/" + eggId);
+    const egg = await pteroRequest("/api/application/nests/" + nestId + "/eggs/" + eggId + "?include=variables");
     const environment = {};
     for (const variable of (egg.attributes?.relationships?.variables?.data || [])) {
       const attr = variable.attributes || {};
@@ -391,7 +391,15 @@ app.post("/api/admin/servers", requireAdmin, rateLimit({ windowMs: 60000, max: 3
       })
     });
     const attr = created.attributes || {};
-    const allocations = attr.relationships?.allocations?.data || [];
+    let allocations = attr.relationships?.allocations?.data || [];
+    if (!allocations.length && attr.id) {
+      try {
+        const detail = await pteroRequest("/api/application/servers/" + Number(attr.id) + "?include=allocations");
+        allocations = detail.attributes?.relationships?.allocations?.data || [];
+      } catch (allocationError) {
+        console.warn("SLIME MC allocation lookup:", allocationError.message);
+      }
+    }
     const primary = allocations.find(item => item.attributes?.is_default) || allocations[0];
     const alloc = primary?.attributes || {};
     const ip = alloc.ip_alias || alloc.ip || "";
