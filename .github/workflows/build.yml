@@ -10,6 +10,7 @@ on:
       - 'logo.svg'
       - 'catalog/**'
       - 'resource-pack/**'
+      - 'android-res/**'
       - 'launcher-background.svg'
       - '.github/workflows/build.yml'
   workflow_dispatch:
