@@ -158,7 +158,7 @@ import re,sys
 launcher=Path(sys.argv[1]); game=Path(sys.argv[2])
 s=launcher.read_text()
 if "import android.app.AlertDialog;" not in s:
-    s=s.replace("package git.artdeell.mojo;", "package git.artdeell.mojo;\\n\\nimport android.app.AlertDialog;", 1)
+    s=s.replace("package git.artdeell.mojo;", "package git.artdeell.mojo;\n\nimport android.app.AlertDialog;", 1)
 start='    private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {'
 if start not in s: raise SystemExit("SLIME server gate: launch listener not found")
 begin=s.index(start)
@@ -173,7 +173,7 @@ wrapped='''    private final ExtraListener<Boolean> mLaunchGameListener = (key, 
             if (!online) {
                 new AlertDialog.Builder(this)
                         .setTitle("SLIME MC sunucusuna ulaşılamadı")
-                        .setMessage("3 bağlantı denemesi başarısız oldu. Sunucu adresini ve internet bağlantını kontrol et.\\n\\n" + detail)
+                        .setMessage("3 bağlantı denemesi başarısız oldu. Sunucu adresini ve internet bağlantını kontrol et.\n\n" + detail)
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
                 return;
