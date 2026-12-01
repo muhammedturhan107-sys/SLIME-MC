@@ -52,7 +52,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="PERFORMANS"
+                android:text="HESAP VE PROFİL"
                 android:textColor="#69EBA0"
                 android:textStyle="bold"
                 android:textSize="11sp"/>
@@ -60,7 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="FPS bilgisi oyun başladıktan sonra gösterilir."
+                android:text="Microsoft veya çevrimdışı hesabını üstteki hesap alanından seç. Sürüm profilini sağ panelden düzenle."
                 android:textColor="@color/secondary_text"
                 android:textSize="10sp"/>
         </LinearLayout>
@@ -176,9 +176,11 @@
             android:visibility="gone"/>
         <Button
             android:id="@+id/social_media_button"
-            android:layout_width="1dp"
-            android:layout_height="1dp"
-            android:visibility="gone"/>
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="SUNUCU DURUMU"
+            android:textSize="10sp"/>
         <com.kdt.mcgui.LauncherMenuButton
             android:id="@+id/custom_control_button"
             android:layout_width="0dp"
