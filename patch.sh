@@ -282,6 +282,38 @@ mkdir -p "$SRC/app_mojo/src/main/java/git/artdeell/mojo/catalog"
 cp "$KIT/catalog/CatalogSearchClient.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/catalog/CatalogSearchClient.java"
 
 
+# Install consent-based crash detection and support report upload.
+cp "$KIT/catalog/SlimeCrashReporter.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeCrashReporter.java"
+python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/utils/jre/GameRunner.java" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+imp="import git.artdeell.mojo.SlimeCrashReporter;"
+if imp not in s:
+    marker="import git.artdeell.mojo.Tools;"
+    if marker not in s: raise SystemExit("GameRunner Tools import not found")
+    s=s.replace(marker, marker + chr(10) + imp, 1)
+needle="        Tools.restartLauncherActivity(activity);" + chr(10) + "        Tools.fullyExit();"
+replacement=chr(10).join([
+    "        Runnable slimeRestart = () -> {",
+    "            Tools.restartLauncherActivity(activity);",
+    "            Tools.fullyExit();",
+    "        };",
+    '        File slimeLatestLog = new File(Tools.DIR_GAME_HOME, "latestlog.txt");',
+    "        if (SlimeCrashReporter.isLikelyCrash(slimeLatestLog)) {",
+    "            SlimeCrashReporter.offer(activity, versionId, slimeRestart);",
+    "        } else {",
+    "            slimeRestart.run();",
+    "        }"
+])
+if needle not in s:
+    if "SlimeCrashReporter.offer(activity" not in s:
+        raise SystemExit("GameRunner exit hook not found")
+else:
+    s=s.replace(needle, replacement, 1)
+p.write_text(s)
+PY
+
 # Build and bundle the SLIME MC V2.0.0 Turkish resource pack.
 PACK_STAGE="$(mktemp -d)"
 trap 'rm -rf "$PACK_STAGE"' EXIT
