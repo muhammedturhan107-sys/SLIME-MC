@@ -103,4 +103,45 @@ if 'android:windowBackground' not in s:
     s=s.replace(needle,needle+'\n        <item name="android:windowBackground">@drawable/slime_splash</item>',1)
 p.write_text(s)
 PY
+# Update the bundled default control map for existing installations too.
+# The user's previous default is backed up once before migration.
+python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/tasks/AsyncAssetManager.java" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+old='Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);'
+new=r'''{
+                java.io.File controlDir = new java.io.File(Tools.CTRLMAP_PATH);
+                java.io.File controlFile = new java.io.File(controlDir, "default.json");
+                java.io.File markerFile = new java.io.File(controlDir, ".slime-control-version");
+                int installedControlVersion = 0;
+                if (markerFile.isFile()) {
+                    try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(markerFile))) {
+                        installedControlVersion = Integer.parseInt(reader.readLine().trim());
+                    } catch (Exception ignored) { installedControlVersion = 0; }
+                }
+                if (installedControlVersion < 9) {
+                    if (controlFile.isFile()) {
+                        java.io.File backup = new java.io.File(controlDir, "default.before-slime-v9.json");
+                        if (!backup.exists()) {
+                            try (java.io.FileInputStream in = new java.io.FileInputStream(controlFile);
+                                 java.io.FileOutputStream out = new java.io.FileOutputStream(backup)) {
+                                byte[] buffer = new byte[8192]; int count;
+                                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                            }
+                        }
+                    }
+                    Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, true);
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(markerFile)) {
+                        out.write("9".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                } else {
+                    Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);
+                }
+            }'''
+if old not in s: raise SystemExit("default control copy line not found")
+s=s.replace(old,new,1)
+p.write_text(s)
+PY
+
 echo "[OK] SLIME MC branding, landscape dashboard, splash, icons and controls installed."
