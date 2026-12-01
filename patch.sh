@@ -281,4 +281,86 @@ cp "$APP/res/drawable-nodpi/slime_logo.png" "$ASSETS/mojo.png"
 mkdir -p "$SRC/app_mojo/src/main/java/git/artdeell/mojo/catalog"
 cp "$KIT/catalog/CatalogSearchClient.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/catalog/CatalogSearchClient.java"
 
+
+# Build and bundle the SLIME MC V2.0.0 Turkish resource pack.
+PACK_STAGE="$(mktemp -d)"
+trap 'rm -rf "$PACK_STAGE"' EXIT
+cp -R "$KIT/resource-pack/." "$PACK_STAGE/"
+rsvg-convert -w 128 -h 56 "$KIT/resource-pack/assets/minecraft/font/slime_ascii.svg" -o "$PACK_STAGE/assets/minecraft/font/slime_ascii.png"
+rm -f "$PACK_STAGE/assets/minecraft/font/slime_ascii.svg"
+mkdir -p "$ASSETS"
+(cd "$PACK_STAGE" && zip -qr "$ASSETS/slime-mc-v2.zip" .)
+unzip -tq "$ASSETS/slime-mc-v2.zip"
+python3 - "$ASSETS/slime-mc-v2.zip" <<'PY'
+from zipfile import ZipFile
+import json,sys
+with ZipFile(sys.argv[1]) as z:
+    names=set(z.namelist())
+    required={"pack.mcmeta","assets/minecraft/lang/tr_tr.json","assets/minecraft/font/default.json","assets/minecraft/font/slime_ascii.png"}
+    missing=required-names
+    if missing: raise SystemExit("Resource pack missing: "+", ".join(sorted(missing)))
+    meta=json.loads(z.read("pack.mcmeta"))
+    lang=json.loads(z.read("assets/minecraft/lang/tr_tr.json"))
+    font=json.loads(z.read("assets/minecraft/font/default.json"))
+    if meta["pack"]["pack_format"] != 75: raise SystemExit("Unexpected resource pack format")
+    if len(lang) < 100: raise SystemExit("Turkish translation catalog is unexpectedly small")
+    if not font.get("providers"): raise SystemExit("Custom font provider is missing")
+    print(f"[OK] Turkish resource pack verified: {len(lang)} translations")
+PY
+cp "$KIT/catalog/SlimePackInstaller.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/catalog/SlimePackInstaller.java"
+python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/fragments/MainMenuFragment.java" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+if 'import git.artdeell.mojo.catalog.SlimePackInstaller;' not in s:
+    s=s.replace('import git.artdeell.mojo.SlimeAnnouncements;', 'import git.artdeell.mojo.SlimeAnnouncements;\nimport git.artdeell.mojo.catalog.SlimePackInstaller;')
+old='mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));'
+new='''mPlayButton.setOnClickListener(v -> {
+            Instance selectedInstance = Instances.loadSelectedInstance();
+            if (selectedInstance != null) {
+                try {
+                    SlimePackInstaller.install(requireContext(), selectedInstance.getGameDirectory());
+                    Toast.makeText(requireContext(), "SLIME MC Türkçe paketi etkinleştirildi.", Toast.LENGTH_SHORT).show();
+                } catch (java.io.IOException error) {
+                    Toast.makeText(requireContext(), "Türkçe paket kurulamadı: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                    return;
+                }
+            }
+            ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+        });'''
+if old in s: s=s.replace(old,new,1)
+elif 'SlimePackInstaller.install(requireContext()' not in s:
+    raise SystemExit("SLIME pack: Play listener is in an unexpected state")
+p.write_text(s)
+PY
+# Install the SLIME MC cyberpunk launcher background and apply the monospaced UI style.
+rsvg-convert -w 1920 -h 1080 "$KIT/launcher-background.svg" -o "$APP/res/drawable-nodpi/slime_menu_background.png"
+python3 - "$APP/res/layout/fragment_launcher.xml" "$APP/res/layout-land/fragment_launcher.xml" "$APP/res/drawable/slime_panel.xml" "$APP/res/values/styles.xml" <<'PY'
+from pathlib import Path
+import sys
+for name in sys.argv[1:3]:
+    p=Path(name); s=p.read_text()
+    old='android:background="@color/background_app"'
+    if old in s: s=s.replace(old,'android:background="@drawable/slime_menu_background"',1)
+    elif '@drawable/slime_menu_background' not in s: raise SystemExit(f"SLIME background root not found: {p}")
+    p.write_text(s)
+p=Path(sys.argv[3]); s=p.read_text().replace('#151D27','#D9151D27')
+p.write_text(s)
+p=Path(sys.argv[4]); s=p.read_text()
+needle='<item name="android:textSize">@dimen/_12ssp</item>'
+if needle in s and 'android:fontFamily' not in s:
+    s=s.replace(needle,needle+'\n        <item name="android:fontFamily">monospace</item>',1)
+elif 'android:fontFamily' not in s: raise SystemExit("SLIME font style insertion point missing")
+p.write_text(s)
+PY
+# Pin the Android package to the requested V2.0.0 release identity.
+python3 - "$SRC/app_mojo/build.gradle" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+s,n=s.replace('versionCode getDateSeconds()\n        versionName getVersionName()','versionCode 20000\n        versionName "2.0.0"',1),1
+if 'versionName "2.0.0"' not in s: raise SystemExit("Could not set Android versionName 2.0.0")
+p.write_text(s)
+PY
+
 echo "[OK] SLIME MC branding, landscape dashboard, splash, icons and controls installed."
