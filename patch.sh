@@ -221,7 +221,7 @@ from pathlib import Path
 import sys
 p=Path(sys.argv[1]); s=p.read_text()
 if 'import git.artdeell.mojo.SlimeAnnouncements;' not in s:
-    s=s.replace('import git.artdeell.mojo.CustomControlsActivity;','import git.artdeell.mojo.CustomControlsActivity;\\nimport git.artdeell.mojo.SlimeAnnouncements;')
+    s=s.replace('import git.artdeell.mojo.CustomControlsActivity;','import git.artdeell.mojo.CustomControlsActivity;\nimport git.artdeell.mojo.SlimeAnnouncements;')
 old='mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));'
 new='mNewsButton.setOnClickListener(v -> SlimeAnnouncements.open(requireActivity()));'
 if old in s: s=s.replace(old,new,1)
