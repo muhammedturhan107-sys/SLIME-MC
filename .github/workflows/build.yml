@@ -28,7 +28,7 @@ jobs:
       - name: SLIME MC ozellestirmelerini uygula
         run: bash patch.sh "$PWD/mojo" "$PWD"
 
-      - name: APK derle
+      - name: SLIME MC APK derle
         working-directory: mojo
         run: |
           chmod +x gradlew
