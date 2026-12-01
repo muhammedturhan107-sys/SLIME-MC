@@ -1,0 +1,92 @@
+name: SLIME MC Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build.yml'
+      - 'patch.sh'
+      - 'slime/**'
+      - 'default.json'
+      - 'logo.svg'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slime-mc-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build SLIME MC
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout SLIME MC
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout MojoLauncher
+        uses: actions/checkout@v4
+        with:
+          repository: MojoLauncher/MojoLauncher
+          path: mojo
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Check Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd mojo
+          chmod +x gradlew
+          echo "Available Gradle projects:"
+          ./gradlew projects --no-daemon
+          echo "Checking official Android module..."
+          ./gradlew :app_mojo:tasks --all --no-daemon
+
+      - name: Apply SLIME MC customization
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash patch.sh "$GITHUB_WORKSPACE/mojo" "$GITHUB_WORKSPACE"
+
+      - name: Build Android APK
+        working-directory: mojo
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew :app_mojo:assembleDebug \
+            --no-daemon \
+            --stacktrace
+
+      - name: Verify APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_DIR="mojo/app_mojo/build/outputs/apk/debug"
+          find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print
+          test -n "$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+
+      - name: Upload SLIME MC APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SLIME-MC-APK
+          path: mojo/app_mojo/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+          
