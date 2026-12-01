@@ -1,4 +1,4 @@
-# SLIME MC V1.0.0 — İlk halka açık sürüm
+# SLIME MC V2.0.0 — Özel launcher ve yönetim platformu
 
 SLIME MC, MojoLauncher tabanlı Android Minecraft Java başlatıcısıdır. Bu depo, ilk halka açık V1.0.0 sürümünün kaynaklarını ve sunucu tarafı servislerini içerir.
 
@@ -17,7 +17,11 @@ SLIME MC, MojoLauncher tabanlı Android Minecraft Java başlatıcısıdır. Bu d
 - Launcher sürüm manifesti yayınlama.
 
 ## Önemli kapsam notu
-Sunucu barındırma/orkestrasyon, tam mod indirme-kurulum arayüzü, launcher içindeki yetkili ekranı, otomatik çökme raporu gönderimi ve güvenli önbellek temizleme akışı henüz tamamlanmış özellikler olarak kabul edilmez. Bunlar ayrı entegrasyon, altyapı ve gerçek cihaz testleri gerektirir. Bu nedenle V1.0.0 etiketi ilk halka açık paket kimliğidir; her planlanan modülün hazır olduğu iddiası değildir.
+Pterodactyl ve DNS sağlayıcı bilgileri sunucu ortamında yapılandırılmadan gerçek sunucu tahsisi ve .slimc.net DNS kaydı çalışmaz. Modpack'lerin otomatik kurulumu, plugin'lerin uzak sunucuya yüklenmesi, tam otomatik APK güncellemesi ve cihaz üzerinde performans/stabilite testleri henüz tamamlanmış özellikler değildir. Bunlar ayrı entegrasyon, altyapı ve gerçek cihaz testleri gerektirir. Bu nedenle V1.0.0 etiketi ilk halka açık paket kimliğidir; her planlanan modülün hazır olduğu iddiası değildir.
 
 ## Derleme
 GitHub Actions içindeki `SLIME MC Android APK` iş akışı `:app_mojo:assembleDebug` göreviyle APK üretir. Backend için `SLIME MC Backend Check` iş akışı sözdizimi ve API duman testleri çalıştırır.
+
+
+## Web yönetim paneli ve sunucu yönetimi
+Web yönetim panelinde admin.txt girişi, duyuru yönetimi, güncelleme manifesti, yetkili hesapları, çökme raporları ve Pterodactyl üzerinden sunucu oluşturma/başlatma/durdurma/silme arayüzü bulunur. Gerçek sunucu oluşturma için `backend/README.md` içindeki sağlayıcı ortam değişkenleri gerekir. Sağlayıcı bağlanmadığında sistem sahte IP veya sahte sunucu üretmez.
