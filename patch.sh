@@ -192,7 +192,7 @@ replacement='''        List<String> launchArgs = new ArrayList<>(getMoJsonClient
         // Minecraft Quick Play is supported by Java Edition 1.20.5 and newer.
         if (supportsQuickPlay(versionId)) {
             launchArgs.add("--quickPlayMultiplayer");
-            launchArgs.add("slimemc.mangoohost.live:25565");
+            launchArgs.add("slimemc.mangoohost.live");
         }'''
 if needle not in g: raise SystemExit("SLIME Quick Play: client argument insertion point not found")
 g=g.replace(needle,replacement,1)
