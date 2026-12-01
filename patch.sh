@@ -60,6 +60,13 @@ cp "$KIT/launcher_home.xml" "$APP/res/layout-land/fragment_launcher.xml"
 cp "$KIT/launcher_shell.xml" "$APP/res/layout/activity_mojo_ui.xml"
 cp "$KIT/launcher_shell.xml" "$APP/res/layout-land/activity_mojo_ui.xml"
 cp "$KIT/android-res/slime_settings.xml" "$APP/res/drawable/slime_settings.xml"
+cat > "$APP/res/drawable/slime_badge.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#69EBA0"/>
+    <corners android:radius="30dp"/>
+</shape>
+XML
 python3 - "$MANIFEST" <<'PY'
 from pathlib import Path
 import re,sys
