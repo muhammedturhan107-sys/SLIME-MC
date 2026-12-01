@@ -244,7 +244,7 @@ from pathlib import Path
 import re,sys
 for name in sys.argv[1:]:
     p=Path(name); s=p.read_text()
-    pattern=r'<Button\\s+android:id="@\\+id/news_button"[^>]*/>'
+    pattern=r'<Button\s+android:id="@\+id/news_button"[^>]*/>'
     match=re.search(pattern,s,re.S)
     if not match:
         raise SystemExit(f"SLIME announcements: news button not found in {p}")
