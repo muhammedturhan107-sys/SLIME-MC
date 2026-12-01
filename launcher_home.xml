@@ -168,22 +168,17 @@
         android:layout_marginTop="8dp"
         android:orientation="horizontal"
         android:gravity="center">
-        <com.kdt.mcgui.LauncherMenuButton
+        <!-- Hidden compatibility views for legacy Java lookups. -->
+        <Button
             android:id="@+id/news_button"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="REHBER"
-            android:textSize="10sp"
-            android:drawableStart="@drawable/ic_px_book"/>
-        <com.kdt.mcgui.LauncherMenuButton
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:visibility="gone"/>
+        <Button
             android:id="@+id/social_media_button"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="TOPLULUK"
-            android:textSize="10sp"
-            android:drawableStart="@drawable/ic_social_media"/>
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:visibility="gone"/>
         <com.kdt.mcgui.LauncherMenuButton
             android:id="@+id/custom_control_button"
             android:layout_width="0dp"
