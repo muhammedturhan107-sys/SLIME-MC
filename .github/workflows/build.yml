@@ -70,30 +70,39 @@ jobs:
         run: |
           ./gradlew :app_mojo:assembleDebug --no-daemon --stacktrace
 
-      - name: Locate APK
+      - name: Select and validate full-runtime APK
         id: apk
         shell: bash
         run: |
           set -euo pipefail
 
-          mkdir -p "$GITHUB_WORKSPACE/apk-output"
-
-          find mojo -type f -name '*.apk' -print
-
-          APK="$(find mojo -type f -name '*.apk' -print -quit)"
-
-          if [ -z "$APK" ]; then
-            echo "APK bulunamadi!"
-            echo "Build cikti klasorleri:"
-            find mojo -type d -path '*/build/outputs/*' -print
+          APK="mojo/app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk"
+          if [ ! -s "$APK" ]; then
+            echo "Full-runtime APK not found: $APK"
+            echo "Available APK outputs:"
+            find mojo/app_mojo/build/outputs/apk -type f -name '*.apk' -print
             exit 1
           fi
 
+          mkdir -p "$GITHUB_WORKSPACE/apk-output"
           cp "$APK" "$GITHUB_WORKSPACE/apk-output/SLIME-MC.apk"
+          unzip -tq "$GITHUB_WORKSPACE/apk-output/SLIME-MC.apk"
 
-          test -s "$GITHUB_WORKSPACE/apk-output/SLIME-MC.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "Android apksigner tool not found"
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose "$GITHUB_WORKSPACE/apk-output/SLIME-MC.apk"
 
-          echo "APK basariyla bulundu ve kontrol edildi."
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)"
+          if [ -z "$AAPT" ]; then
+            echo "Android aapt tool not found"
+            exit 1
+          fi
+          "$AAPT" dump badging "$GITHUB_WORKSPACE/apk-output/SLIME-MC.apk" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)"
+          echo "Verified full-runtime APK selected, ZIP integrity and APK signature passed."
+          sha256sum "$GITHUB_WORKSPACE/apk-output/SLIME-MC.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
