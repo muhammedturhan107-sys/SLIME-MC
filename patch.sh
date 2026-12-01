@@ -165,4 +165,8 @@ PY
 # Keep the upstream bundled brand image from leaking into screens that still reference it.
 cp "$APP/res/drawable-nodpi/slime_logo.png" "$ASSETS/mojo.png"
 
+# Install the catalog network layer (UI integration follows in the catalog screen module).
+mkdir -p "$SRC/app_mojo/src/main/java/git/artdeell/mojo/catalog"
+cp "$KIT/catalog/CatalogSearchClient.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/catalog/CatalogSearchClient.java"
+
 echo "[OK] SLIME MC branding, landscape dashboard, splash, icons and controls installed."
