@@ -2,34 +2,23 @@ name: SLIME MC Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - '.github/workflows/build.yml'
-      - 'patch.sh'
-      - 'slime/**'
-      - 'default.json'
-      - 'logo.svg'
 
 permissions:
   contents: read
 
 concurrency:
-  group: slime-mc-apk
+  group: slime-mc-build
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build SLIME MC
+    name: SLIME MC APK Build
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
     steps:
       - name: Checkout SLIME MC
         uses: actions/checkout@v4
-        with:
-          persist-credentials: false
 
       - name: Checkout MojoLauncher
         uses: actions/checkout@v4
@@ -37,56 +26,61 @@ jobs:
           repository: MojoLauncher/MojoLauncher
           path: mojo
           submodules: recursive
-          persist-credentials: false
 
-      - name: Setup Java
+      - name: Install Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
+      - name: Prepare Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Check Android project
-        shell: bash
+      - name: Check project
+        working-directory: mojo
         run: |
-          set -euo pipefail
-          cd mojo
           chmod +x gradlew
-          echo "Available Gradle projects:"
           ./gradlew projects --no-daemon
-          echo "Checking official Android module..."
-          ./gradlew :app_mojo:tasks --all --no-daemon
 
       - name: Apply SLIME MC customization
-        shell: bash
         run: |
-          set -euo pipefail
           bash patch.sh "$GITHUB_WORKSPACE/mojo" "$GITHUB_WORKSPACE"
 
-      - name: Build Android APK
+      - name: Build APK
         working-directory: mojo
+        run: |
+          ./gradlew :app_mojo:assembleDebug --no-daemon --stacktrace
+
+      - name: Locate APK
+        id: apk
         shell: bash
         run: |
           set -euo pipefail
-          ./gradlew :app_mojo:assembleDebug \
-            --no-daemon \
-            --stacktrace
 
-      - name: Verify APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK_DIR="mojo/app_mojo/build/outputs/apk/debug"
-          find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print
-          test -n "$(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          mkdir -p "$GITHUB_WORKSPACE/apk-output"
 
-      - name: Upload SLIME MC APK
+          find mojo -type f -name '*.apk' -print
+
+          APK="$(find mojo -type f -name '*.apk' -print -quit)"
+
+          if [ -z "$APK" ]; then
+            echo "APK bulunamadi!"
+            echo "Build cikti klasorleri:"
+            find mojo -type d -path '*/build/outputs/*' -print
+            exit 1
+          fi
+
+          cp "$APK" "$GITHUB_WORKSPACE/apk-output/SLIME-MC.apk"
+
+          test -s "$GITHUB_WORKSPACE/apk-output/SLIME-MC.apk"
+
+          echo "APK basariyla bulundu ve kontrol edildi."
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SLIME-MC-APK
-          path: mojo/app_mojo/build/outputs/apk/debug/*.apk
+          path: apk-output/SLIME-MC.apk
           if-no-files-found: error
           retention-days: 14
           
