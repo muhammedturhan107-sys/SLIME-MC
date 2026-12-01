@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="10dp"
-    android:background="@color/background_app">
+    android:background="@drawable/slime_menu_background">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
