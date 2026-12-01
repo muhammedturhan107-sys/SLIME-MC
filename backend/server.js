@@ -24,9 +24,9 @@ if (!fs.existsSync(announcementsFile)) fs.writeFileSync(announcementsFile, "[]\n
 if (!fs.existsSync(staffFile)) fs.writeFileSync(staffFile, "[]\n");
 if (!fs.existsSync(crashFile)) fs.writeFileSync(crashFile, "[]\n");
 if (!fs.existsSync(updatesFile)) fs.writeFileSync(updatesFile, JSON.stringify({
-  product: "SLIME MC", channel: "stable", version: "1.0.0", build: 1,
-  minimumLauncherVersion: "1.0.0", publishedAt: null,
-  releaseNotes: "İlk SLIME MC özel sürümü.", patches: [],
+  product: "SLIME MC", channel: "stable", version: "2.0.0", build: 20000,
+  minimumLauncherVersion: "2.0.0", publishedAt: null,
+  releaseNotes: "SLIME MC V2.0.0 özel arayüz, katalog ve yönetim altyapısı.", patches: [],
   fullApk: { required: true, url: null, sha256: null }
 }, null, 2) + "\n");
 
