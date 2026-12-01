@@ -64,15 +64,14 @@ python3 - "$MANIFEST" <<'PY'
 from pathlib import Path
 import re,sys
 p=Path(sys.argv[1]); s=p.read_text()
-for name in ('.TestStorageActivity','.LauncherActivity'):
-    pattern=r'(<activity\b(?=[^>]*android:name="'+re.escape(name)+r'")[^>]*)(/?>)'
-    def set_orientation(m):
-        attrs=re.sub(r'\\s+android:screenOrientation="[^"]*"','',m.group(1)).rstrip()
-        self_closing=attrs.endswith('/')
-        if self_closing: attrs=attrs[:-1].rstrip()
-        return attrs+' android:screenOrientation="sensorLandscape"'+('/>' if self_closing else '>')
-    s,n=re.subn(pattern,set_orientation,s,count=1,flags=re.S)
-    if n!=1: raise SystemExit(f"Could not set landscape orientation for {name}")
+name='.LauncherActivity'
+pattern=r'(<activity\\b(?=[^>]*android:name="'+re.escape(name)+r'")[^>]*)(/?>)'
+def clear_orientation(m):
+    attrs=re.sub(r'\\s+android:screenOrientation="[^"]*"','',m.group(1)).rstrip()
+    if attrs.endswith('/'): attrs=attrs[:-1].rstrip()
+    return attrs+'/>'
+s,n=re.subn(pattern,clear_orientation,s,count=1,flags=re.S)
+if n!=1: raise SystemExit('Could not enable responsive launcher orientation')
 p.write_text(s)
 PY
 python3 - "$KIT/default.json" "$ASSETS/default.json" <<'PY'
