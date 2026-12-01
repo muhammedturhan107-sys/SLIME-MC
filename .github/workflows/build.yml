@@ -1,6 +1,8 @@
 name: SLIME MC Android APK
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +27,13 @@ jobs:
         with:
           repository: MojoLauncher/MojoLauncher
           path: mojo
+          ref: v3_openjdk
           submodules: recursive
+
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin imagemagick
 
       - name: Install Java
         uses: actions/setup-java@v4
@@ -44,6 +52,7 @@ jobs:
 
       - name: Apply SLIME MC customization
         run: |
+          chmod +x patch.sh
           bash patch.sh "$GITHUB_WORKSPACE/mojo" "$GITHUB_WORKSPACE"
 
       - name: Build APK
