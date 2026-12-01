@@ -157,8 +157,7 @@ from pathlib import Path
 import re,sys
 launcher=Path(sys.argv[1]); game=Path(sys.argv[2])
 s=launcher.read_text()
-if "import android.app.AlertDialog;" not in s:
-    s=s.replace("package git.artdeell.mojo;", "package git.artdeell.mojo;\n\nimport android.app.AlertDialog;", 1)
+# LauncherActivity already imports androidx.appcompat.app.AlertDialog; keep that type.
 start='    private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {'
 if start not in s: raise SystemExit("SLIME server gate: launch listener not found")
 begin=s.index(start)
