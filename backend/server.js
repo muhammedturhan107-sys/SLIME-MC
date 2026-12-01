@@ -227,7 +227,7 @@ app.put("/api/admin/updates/manifest", requireAdmin, (req, res) => {
 app.get("/api/catalog/curseforge/search", rateLimit({ windowMs: 60000, max: 60 }), async (req, res) => {
   if (!CURSEFORGE_KEY) return res.status(503).json({ error: "CurseForge API anahtarı sunucuda yapılandırılmadı." });
   const classId = Number(req.query.classId);
-  const allowedClasses = new Set([6, 12, 4471, 6552]);
+  const allowedClasses = new Set([5, 6, 12, 4471, 6552]);
   if (!allowedClasses.has(classId)) return res.status(400).json({ error: "Desteklenmeyen içerik kategorisi." });
   const params = new URLSearchParams({
     gameId: "432", classId: String(classId),
