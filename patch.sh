@@ -223,10 +223,22 @@ import sys
 p=Path(sys.argv[1]); s=p.read_text()
 if 'import git.artdeell.mojo.SlimeAnnouncements;' not in s:
     s=s.replace('import git.artdeell.mojo.CustomControlsActivity;','import git.artdeell.mojo.CustomControlsActivity;\nimport git.artdeell.mojo.SlimeAnnouncements;')
+if 'import git.artdeell.mojo.SlimeServerGate;' not in s:
+    s=s.replace('import git.artdeell.mojo.SlimeAnnouncements;','import git.artdeell.mojo.SlimeAnnouncements;\nimport git.artdeell.mojo.SlimeServerGate;')
 old='mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));'
 new='mNewsButton.setOnClickListener(v -> SlimeAnnouncements.open(requireActivity()));'
 if old in s: s=s.replace(old,new,1)
 elif new not in s: raise SystemExit("SLIME announcements: news button listener not found")
+old='mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));'
+new='''mDiscordButton.setOnClickListener(v -> SlimeServerGate.check(requireActivity(), (online, attempts, detail) -> {
+            new android.app.AlertDialog.Builder(requireActivity())
+                    .setTitle(online ? "SLIME MC sunucusu çevrimiçi" : "SLIME MC sunucusuna ulaşılamadı")
+                    .setMessage("Sunucu: " + SlimeServerGate.HOST + "\\nDeneme: " + attempts + "/3\\n\\n" + detail)
+                    .setPositiveButton("Tamam", null)
+                    .show();
+        }));'''
+if old in s: s=s.replace(old,new,1)
+elif 'SlimeServerGate.check(requireActivity()' not in s: raise SystemExit("SLIME server status button listener not found")
 old_resume='''    public void onResume() {
         super.onResume();
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
