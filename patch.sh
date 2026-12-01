@@ -158,68 +158,7 @@ PY
 # Install the SLIME MC server gate and quick-play integration.
 mkdir -p "$SRC/app_mojo/src/main/java/git/artdeell/mojo"
 cp "$KIT/catalog/SlimeServerGate.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeServerGate.java"
-python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/LauncherActivity.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/utils/jre/GameRunner.java" <<'PY'
-from pathlib import Path
-import re,sys
-launcher=Path(sys.argv[1]); game=Path(sys.argv[2])
-s=launcher.read_text()
-# LauncherActivity already imports androidx.appcompat.app.AlertDialog; keep that type.
-start='    private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {'
-if start not in s: raise SystemExit("SLIME server gate: launch listener not found")
-begin=s.index(start)
-end=s.index('\n    };',begin)+len('\n    };')
-old=s[begin:end]
-body=old[len(start):]
-body=body.rsplit('\n    };',1)[0]
-body=body.replace('return false;','return;')
-wrapped='''    private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {
-        if (!value) return false;
-        SlimeServerGate.check(this, (online, attempts, detail) -> {
-            if (!online) {
-                new AlertDialog.Builder(this)
-                        .setTitle("SLIME MC sunucusuna ulaşılamadı")
-                        .setMessage("3 bağlantı denemesi başarısız oldu. Sunucu adresini ve internet bağlantını kontrol et.\\n\\n" + detail)
-                        .setPositiveButton(android.R.string.ok, null)
-                        .show();
-                return;
-            }
-            launchSelectedGame();
-        });
-        return false;
-    };
 
-    private void launchSelectedGame() {'''+body+'''
-    }'''
-s=s[:begin]+wrapped+s[end:]
-launcher.write_text(s)
-
-g=game.read_text()
-needle='        List<String> launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir);'
-replacement='''        List<String> launchArgs = new ArrayList<>(getMoJsonClientArgs(account, versionInfo, gamedir));
-        // Minecraft Quick Play is supported by Java Edition 1.20.5 and newer.
-        if (supportsQuickPlay(versionId)) {
-            launchArgs.add("--quickPlayMultiplayer");
-            launchArgs.add("slimemc.mangoohost.live");
-        }'''
-if needle not in g: raise SystemExit("SLIME Quick Play: client argument insertion point not found")
-g=g.replace(needle,replacement,1)
-method='''    private static boolean supportsQuickPlay(String version) {
-        if (version == null) return false;
-        java.util.regex.Matcher matcher = java.util.regex.Pattern
-                .compile("^1\\\\.(\\\\d+)(?:\\\\.(\\\\d+))?.*$")
-                .matcher(version);
-        if (!matcher.matches()) return false;
-        int minor = Integer.parseInt(matcher.group(1));
-        int patch = matcher.group(2) == null ? 0 : Integer.parseInt(matcher.group(2));
-        return minor > 20 || (minor == 20 && patch >= 5);
-    }
-
-'''
-marker='    private static void disableSplash(File dir) {'
-if marker not in g: raise SystemExit("SLIME Quick Play: helper insertion point not found")
-g=g.replace(marker,method+marker,1)
-game.write_text(g)
-PY
 
 # Install the live announcement client and connect the launcher news button.
 cp "$KIT/catalog/SlimeAnnouncements.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeAnnouncements.java"
