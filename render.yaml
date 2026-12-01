@@ -12,5 +12,3 @@ services:
         value: production
       - key: SLIME_ADMIN_TOKEN_SHA256
         sync: false
-      - key: CURSEFORGE_API_KEY
-        sync: false
