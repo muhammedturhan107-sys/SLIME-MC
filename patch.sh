@@ -63,7 +63,12 @@ import re,sys
 p=Path(sys.argv[1]); s=p.read_text()
 for name in ('.TestStorageActivity','.LauncherActivity'):
     pattern=r'(<activity\b(?=[^>]*android:name="'+re.escape(name)+r'")[^>]*)(/?>)'
-    s,n=re.subn(pattern,lambda m: re.sub(r'\s+android:screenOrientation="[^"]*"','',m.group(1))+' android:screenOrientation="sensorLandscape"'+m.group(2),s,count=1,flags=re.S)
+    def set_orientation(m):
+        attrs=re.sub(r'\\s+android:screenOrientation="[^"]*"','',m.group(1)).rstrip()
+        self_closing=attrs.endswith('/')
+        if self_closing: attrs=attrs[:-1].rstrip()
+        return attrs+' android:screenOrientation="sensorLandscape"'+('/>' if self_closing else '>')
+    s,n=re.subn(pattern,set_orientation,s,count=1,flags=re.S)
     if n!=1: raise SystemExit(f"Could not set landscape orientation for {name}")
 p.write_text(s)
 PY
