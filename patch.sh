@@ -64,12 +64,9 @@ python3 - "$MANIFEST" <<'PY'
 from pathlib import Path
 import re,sys
 p=Path(sys.argv[1]); s=p.read_text()
-name='.LauncherActivity'
-pattern=r'(<activity\\b(?=[^>]*android:name="'+re.escape(name)+r'")[^>]*)(/?>)'
+pattern=r'<activity\b(?=[^>]*android:name="\.LauncherActivity")[^>]*>'
 def clear_orientation(m):
-    attrs=re.sub(r'\\s+android:screenOrientation="[^"]*"','',m.group(1)).rstrip()
-    if attrs.endswith('/'): attrs=attrs[:-1].rstrip()
-    return attrs+'/>'
+    return re.sub(r'\s+android:screenOrientation="[^"]*"','',m.group(0))
 s,n=re.subn(pattern,clear_orientation,s,count=1,flags=re.S)
 if n!=1: raise SystemExit('Could not enable responsive launcher orientation')
 p.write_text(s)
