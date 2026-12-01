@@ -158,6 +158,18 @@ PY
 # Install the SLIME MC server gate and quick-play integration.
 mkdir -p "$SRC/app_mojo/src/main/java/git/artdeell/mojo"
 cp "$KIT/catalog/SlimeServerGate.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeServerGate.java"
+cp "$KIT/catalog/SlimeCatalogActivity.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeCatalogActivity.java"
+python3 - "$MANIFEST" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+entry='        <activity android:name=".SlimeCatalogActivity" android:exported="false" />'
+if entry not in s:
+    marker='    </application>'
+    if marker not in s: raise SystemExit("Android application manifest section not found")
+    s=s.replace(marker,entry+'\n'+marker,1)
+p.write_text(s)
+PY
 
 
 python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/utils/jre/GameRunner.java" <<'PY'
@@ -201,10 +213,18 @@ import sys
 p=Path(sys.argv[1]); s=p.read_text()
 if 'import git.artdeell.mojo.SlimeAnnouncements;' not in s:
     s=s.replace('import git.artdeell.mojo.CustomControlsActivity;','import git.artdeell.mojo.CustomControlsActivity;\nimport git.artdeell.mojo.SlimeAnnouncements;')
+if 'import git.artdeell.mojo.SlimeCatalogActivity;' not in s:
+    s=s.replace('import git.artdeell.mojo.CustomControlsActivity;','import git.artdeell.mojo.CustomControlsActivity;\nimport git.artdeell.mojo.SlimeCatalogActivity;')
 if 'import git.artdeell.mojo.SlimeServerGate;' not in s:
     s=s.replace('import git.artdeell.mojo.SlimeAnnouncements;','import git.artdeell.mojo.SlimeAnnouncements;\nimport git.artdeell.mojo.SlimeServerGate;')
+needle_view='Button mNewsButton = view.findViewById(R.id.news_button);'
+if 'mCatalogButton = view.findViewById(R.id.catalog_button)' not in s:
+    if needle_view not in s: raise SystemExit('Catalog button binding insertion point not found')
+    s=s.replace(needle_view,needle_view+'\n        Button mCatalogButton = view.findViewById(R.id.catalog_button);',1)
 old='mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));'
 new='mNewsButton.setOnClickListener(v -> SlimeAnnouncements.open(requireActivity()));'
+if 'mCatalogButton.setOnClickListener' not in s:
+    s=s.replace(new, new + '\n        mCatalogButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), SlimeCatalogActivity.class)));',1)
 if old in s: s=s.replace(old,new,1)
 elif new not in s: raise SystemExit("SLIME announcements: news button listener not found")
 old='mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));'
