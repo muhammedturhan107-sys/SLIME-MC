@@ -223,10 +223,10 @@ if 'mCatalogButton = view.findViewById(R.id.catalog_button)' not in s:
     s=s.replace(needle_view,needle_view+'\n        Button mCatalogButton = view.findViewById(R.id.catalog_button);',1)
 old='mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));'
 new='mNewsButton.setOnClickListener(v -> SlimeAnnouncements.open(requireActivity()));'
-if 'mCatalogButton.setOnClickListener' not in s:
-    s=s.replace(new, new + '\n        mCatalogButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), SlimeCatalogActivity.class)));',1)
 if old in s: s=s.replace(old,new,1)
 elif new not in s: raise SystemExit("SLIME announcements: news button listener not found")
+if 'mCatalogButton.setOnClickListener' not in s:
+    s=s.replace(new, new + '\n        mCatalogButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), SlimeCatalogActivity.class)));',1)
 old='mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));'
 new='''mDiscordButton.setOnClickListener(v -> SlimeServerGate.check(requireActivity(), (online, attempts, detail) -> {
             new android.app.AlertDialog.Builder(requireActivity())
