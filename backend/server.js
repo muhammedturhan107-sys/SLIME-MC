@@ -31,7 +31,7 @@ if (!fs.existsSync(updatesFile)) fs.writeFileSync(updatesFile, JSON.stringify({
 
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "64kb" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
 const hits = new Map();
