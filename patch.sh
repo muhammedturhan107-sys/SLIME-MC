@@ -160,6 +160,39 @@ mkdir -p "$SRC/app_mojo/src/main/java/git/artdeell/mojo"
 cp "$KIT/catalog/SlimeServerGate.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeServerGate.java"
 
 
+python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/utils/jre/GameRunner.java" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+needle='        List<String> launchArgs = getMoJsonClientArgs(account, versionInfo, gamedir);'
+replacement='''        List<String> launchArgs = new ArrayList<>(getMoJsonClientArgs(account, versionInfo, gamedir));
+        if (supportsQuickPlay(versionId)) {
+            launchArgs.add("--quickPlayMultiplayer");
+            launchArgs.add("slimemc.mangoohost.live");
+        }'''
+if needle in s:
+    s=s.replace(needle,replacement,1)
+elif 'launchArgs.add("--quickPlayMultiplayer")' not in s:
+    raise SystemExit("SLIME Quick Play insertion point not found")
+method='''    private static boolean supportsQuickPlay(String version) {
+        if (version == null) return false;
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("^1\\\\\\\\.(\\\\\\\\d+)(?:\\\\\\\\.(\\\\\\\\d+))?.*$")
+                .matcher(version);
+        if (!matcher.matches()) return false;
+        int minor = Integer.parseInt(matcher.group(1));
+        int patch = matcher.group(2) == null ? 0 : Integer.parseInt(matcher.group(2));
+        return minor > 20 || (minor == 20 && patch >= 5);
+    }
+
+'''
+marker='    private static void disableSplash(File dir) {'
+if method not in s:
+    if marker not in s: raise SystemExit("SLIME Quick Play helper insertion point not found")
+    s=s.replace(marker,method+marker,1)
+p.write_text(s)
+PY
+
 # Install the live announcement client and connect the launcher news button.
 cp "$KIT/catalog/SlimeAnnouncements.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeAnnouncements.java"
 python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/fragments/MainMenuFragment.java" <<'PY'
@@ -367,4 +400,4 @@ if len(names) != len(set(names)): raise SystemExit("Duplicate Turkish string res
 print(f"[OK] Turkish launcher localization verified: {len(entries)} strings")
 PY
 
-echo "[OK] SLIME MC branding, landscape dashboard, splash, icons and controls installed."
+echo "[OK] SLIME MC responsive custom dashboard, branded shell, splash, icons and controls installed."
