@@ -149,4 +149,20 @@ s=s.replace(old,new,1)
 p.write_text(s)
 PY
 
+# Replace the upstream MJLauncher fallback icon used beside Minecraft instances.
+python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/instances/InstanceIconProvider.java" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+old='sStaticIcons.put("default", R.drawable.ic_mojo_full);'
+new='sStaticIcons.put("default", R.drawable.slime_logo);'
+if old not in s:
+    if new not in s: raise SystemExit("Default instance icon mapping was not found")
+else:
+    s=s.replace(old,new,1)
+p.write_text(s)
+PY
+# Keep the upstream bundled brand image from leaking into screens that still reference it.
+cp "$APP/res/drawable-nodpi/slime_logo.png" "$ASSETS/mojo.png"
+
 echo "[OK] SLIME MC branding, landscape dashboard, splash, icons and controls installed."
