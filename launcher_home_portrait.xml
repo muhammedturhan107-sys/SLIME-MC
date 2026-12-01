@@ -186,6 +186,18 @@
             android:layout_marginTop="8dp"
             android:orientation="horizontal">
             <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/catalog_button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="MODRINTH / CURSEFORGE"
+                android:textSize="10sp"/>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/share_logs_button"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
