@@ -9,6 +9,8 @@ on:
       - 'default.json'
       - 'logo.svg'
       - 'catalog/**'
+      - 'resource-pack/**'
+      - 'launcher-background.svg'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
