@@ -1,0 +1,19 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "minecraft:font/slime_ascii.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        " !\"#$%&'()*+,-./",
+        "0123456789:;<=>?",
+        "@ABCDEFGHIJKLMNO",
+        "PQRSTUVWXYZ[\\\\]^_",
+        "abcdefghijklmno",
+        "pqrstuvwxyz{|}~",
+        "ĞÜŞİÖÇğüşiöçı"
+      ]
+    }
+  ]
+}
