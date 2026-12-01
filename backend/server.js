@@ -17,6 +17,7 @@ const announcementsFile = path.join(dataDir, "announcements.json");
 const updatesFile = path.join(dataDir, "updates.json");
 const staffFile = path.join(dataDir, "staff.json");
 const crashFile = path.join(dataDir, "crash-reports.json");
+const serversFile = path.join(dataDir, "servers.json");
 
 fs.mkdirSync(dataDir, { recursive: true });
 if (!fs.existsSync(announcementsFile)) fs.writeFileSync(announcementsFile, "[]\n");
@@ -76,6 +77,58 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+
+
+function readServers() {
+  const value = readJson(serversFile, []);
+  return Array.isArray(value) ? value : [];
+}
+const PTERO_URL = String(process.env.PTERO_URL || "").trim().replace(/\\/$/, "");
+const PTERO_KEY = String(process.env.PTERO_APPLICATION_KEY || "").trim();
+const PTERO_USER_ID = Number(process.env.PTERO_USER_ID || 0);
+const PTERO_LOCATION_ID = Number(process.env.PTERO_LOCATION_ID || 0);
+const PTERO_EGG_ID = Number(process.env.PTERO_EGG_ID || 0);
+const PTERO_NEST_ID = Number(process.env.PTERO_NEST_ID || 0);
+const PTERO_DOCKER_IMAGE = String(process.env.PTERO_DOCKER_IMAGE || "ghcr.io/pterodactyl/yolks:java_21");
+const PTERO_STARTUP = String(process.env.PTERO_STARTUP || "java -Xms128M -XX:MaxRAMPercentage=90.0 -jar server.jar");
+const PTERO_DOMAIN = String(process.env.SLIMC_DOMAIN || "").trim().replace(/^\\.|\\.$/g, "");
+const CF_TOKEN = String(process.env.CLOUDFLARE_API_TOKEN || "").trim();
+const CF_ZONE = String(process.env.CLOUDFLARE_ZONE_ID || "").trim();
+
+function serverProviderReady() {
+  return Boolean(PTERO_URL && PTERO_KEY && PTERO_USER_ID > 0 && PTERO_LOCATION_ID > 0 && PTERO_EGG_ID > 0 && PTERO_NEST_ID > 0);
+}
+async function pteroRequest(route, options = {}) {
+  const response = await fetch(PTERO_URL + route, {
+    ...options,
+    headers: {
+      "Authorization": "Bearer " + PTERO_KEY,
+      "Accept": "Application/vnd.pterodactyl.v1+json",
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    signal: AbortSignal.timeout(20000)
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = payload.errors?.map(item => item.detail || item.code).filter(Boolean).join("; ");
+    throw new Error(detail || ("Hosting panel HTTP " + response.status));
+  }
+  return payload;
+}
+async function publishServerDns(subdomain, ip) {
+  if (!PTERO_DOMAIN || !CF_TOKEN || !CF_ZONE || !ip) return null;
+  const name = subdomain + "." + PTERO_DOMAIN;
+  const response = await fetch("https://api.cloudflare.com/client/v4/zones/" + encodeURIComponent(CF_ZONE) + "/dns_records", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + CF_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "A", name, content: ip, ttl: 120, proxied: false }),
+    signal: AbortSignal.timeout(12000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.success) throw new Error("DNS kaydı oluşturulamadı: " + (result.errors?.[0]?.message || response.status));
+  return name;
+}
 
 function readStaff() {
   const value = readJson(staffFile, []);
@@ -270,6 +323,130 @@ app.get("/api/admin/crashes/:id", requireAdmin, (req, res) => {
   const report = readCrashReports().find(item => item.id === req.params.id);
   if (!report) return res.status(404).json({ error: "Çökme raporu bulunamadı." });
   res.json(report);
+});
+
+
+app.get("/api/admin/servers/config", requireAdmin, (_req, res) => {
+  res.json({
+    providerConfigured: serverProviderReady(),
+    domainConfigured: Boolean(PTERO_DOMAIN && CF_TOKEN && CF_ZONE),
+    addressMode: PTERO_DOMAIN && CF_TOKEN && CF_ZONE ? "domain-with-ip-fallback" : "ip-port",
+    message: serverProviderReady()
+      ? "Sunucu sağlayıcısı bağlı."
+      : "Gerçek sunucu oluşturmak için Pterodactyl panel API bilgileri sunucu ortam değişkenlerine eklenmeli."
+  });
+});
+app.get("/api/admin/servers", requireAdmin, (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(readServers().map(({ id, identifier, name, software, memory, disk, cpu, address, allocation, createdAt, status }) =>
+    ({ id, identifier, name, software, memory, disk, cpu, address, allocation, createdAt, status })));
+});
+app.post("/api/admin/servers", requireAdmin, rateLimit({ windowMs: 60000, max: 3 }), async (req, res) => {
+  if (!serverProviderReady()) return res.status(503).json({
+    error: "Sunucu oluşturma altyapısı henüz bağlanmadı. Hosting panelinin Pterodactyl API adresi, Application API key, kullanıcı, konum, nest ve egg bilgileri sunucu ortam değişkenlerine eklenmeli. Bu ayar olmadan sahte sunucu/IP üretmiyoruz."
+  });
+  const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+  const slug = name.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 24);
+  const software = String(req.body?.software || "paper").toLowerCase();
+  const allowedSoftware = new Set(["vanilla", "paper", "purpur", "fabric", "forge"]);
+  if (!/^[A-Za-z0-9 _-]{3,32}$/.test(name) || !slug) return res.status(400).json({ error: "Sunucu adı 3-32 karakter olmalı." });
+  if (!allowedSoftware.has(software)) return res.status(400).json({ error: "Desteklenmeyen sunucu yazılımı." });
+  const memory = Math.max(1024, Math.min(Number(req.body?.memory) || 2048, 16384));
+  const disk = Math.max(2048, Math.min(Number(req.body?.disk) || 5120, 51200));
+  const cpu = Math.max(50, Math.min(Number(req.body?.cpu) || 100, 400));
+  const existing = readServers();
+  if (existing.some(item => item.slug === slug)) return res.status(409).json({ error: "Bu sunucu adı zaten kayıtlı." });
+  let eggId = PTERO_EGG_ID, nestId = PTERO_NEST_ID, dockerImage = PTERO_DOCKER_IMAGE, startup = PTERO_STARTUP;
+  try {
+    const map = process.env.PTERO_EGG_MAP_JSON ? JSON.parse(process.env.PTERO_EGG_MAP_JSON) : {};
+    if (map[software]) {
+      eggId = Number(map[software].eggId || eggId);
+      nestId = Number(map[software].nestId || nestId);
+      dockerImage = String(map[software].dockerImage || dockerImage);
+      startup = String(map[software].startup || startup);
+    } else if (software !== "paper" && Object.keys(map).length) {
+      return res.status(400).json({ error: software + " için PTERO_EGG_MAP_JSON içinde egg tanımı yok." });
+    }
+    const egg = await pteroRequest("/api/application/nests/" + nestId + "/eggs/" + eggId);
+    const environment = {};
+    for (const variable of (egg.attributes?.relationships?.variables?.data || [])) {
+      const attr = variable.attributes || {};
+      environment[attr.env_variable] = attr.default_value ?? "";
+    }
+    if ("SERVER_JARFILE" in environment) environment.SERVER_JARFILE = "server.jar";
+    if ("SERVER_MEMORY" in environment) environment.SERVER_MEMORY = String(memory);
+    const created = await pteroRequest("/api/application/servers", {
+      method: "POST",
+      body: JSON.stringify({
+        name: "SLIME MC • " + name,
+        user: PTERO_USER_ID,
+        egg: eggId,
+        docker_image: dockerImage,
+        startup,
+        environment,
+        limits: { memory, swap: 0, disk, io: 500, cpu },
+        feature_limits: { databases: 1, backups: 1, allocations: 1 },
+        deploy: { locations: [PTERO_LOCATION_ID], dedicated_ip: false, port_range: [] },
+        start_on_completion: false
+      })
+    });
+    const attr = created.attributes || {};
+    const allocations = attr.relationships?.allocations?.data || [];
+    const primary = allocations.find(item => item.attributes?.is_default) || allocations[0];
+    const alloc = primary?.attributes || {};
+    const ip = alloc.ip_alias || alloc.ip || "";
+    const port = Number(alloc.port || 0);
+    let address = ip && port ? ip + ":" + port : "Panelde ayrılmış IP/port bekleniyor";
+    let domain = null;
+    if (PTERO_DOMAIN && CF_TOKEN && CF_ZONE && ip) {
+      try {
+        domain = await publishServerDns(slug, ip);
+        if (domain) address = domain + (port && port !== 25565 ? ":" + port : "");
+      } catch (dnsError) {
+        console.warn("SLIME MC DNS fallback:", dnsError.message);
+      }
+    }
+    const item = {
+      id: crypto.randomUUID(), panelId: attr.id, identifier: attr.identifier,
+      slug, name, software, memory, disk, cpu, address, domain,
+      allocation: ip && port ? { ip, port } : null,
+      createdAt: new Date().toISOString(), status: "created"
+    };
+    existing.unshift(item);
+    writeJson(serversFile, existing.slice(0, 200));
+    res.status(201).json({ ok: true, server: item, note: domain ? "Sunucu oluşturuldu ve alan adı bağlandı." : "Sunucu oluşturuldu. Panelin IP/port adresi kullanılıyor." });
+  } catch (error) {
+    console.error("SLIME MC server provisioning failed:", error.message);
+    res.status(502).json({ error: "Hosting panelinde sunucu oluşturulamadı: " + error.message.slice(0, 240) });
+  }
+});
+app.post("/api/admin/servers/:id/power", requireAdmin, async (req, res) => {
+  const action = String(req.body?.action || "").toLowerCase();
+  if (!["start", "stop", "restart", "kill"].includes(action)) return res.status(400).json({ error: "Geçersiz sunucu işlemi." });
+  const item = readServers().find(server => server.id === req.params.id);
+  if (!item) return res.status(404).json({ error: "Sunucu bulunamadı." });
+  if (!serverProviderReady()) return res.status(503).json({ error: "Hosting sağlayıcısı yapılandırılmamış." });
+  try {
+    await pteroRequest("/api/client/servers/" + encodeURIComponent(item.identifier) + "/power", {
+      method: "POST", body: JSON.stringify({ signal: action })
+    });
+    res.json({ ok: true, action, serverId: item.id });
+  } catch (error) {
+    res.status(502).json({ error: "Sunucu komutu gönderilemedi: " + error.message.slice(0, 200) });
+  }
+});
+app.delete("/api/admin/servers/:id", requireAdmin, async (req, res) => {
+  const items = readServers();
+  const item = items.find(server => server.id === req.params.id);
+  if (!item) return res.status(404).json({ error: "Sunucu bulunamadı." });
+  if (!serverProviderReady()) return res.status(503).json({ error: "Hosting sağlayıcısı yapılandırılmamış." });
+  try {
+    await pteroRequest("/api/application/servers/" + Number(item.panelId), { method: "DELETE" });
+    writeJson(serversFile, items.filter(server => server.id !== item.id));
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(502).json({ error: "Sunucu silinemedi: " + error.message.slice(0, 200) });
+  }
 });
 
 app.listen(PORT, "0.0.0.0", () => console.log("SLIME MC backend listening on port " + PORT));
