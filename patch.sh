@@ -358,8 +358,9 @@ python3 - "$SRC/app_mojo/build.gradle" <<'PY'
 from pathlib import Path
 import sys
 p=Path(sys.argv[1]); s=p.read_text()
-old = "versionCode getDateSeconds()\\n        versionName getVersionName()"
-new = 'versionCode 10000\\n        versionName "1.0.0"'
+nl = chr(10)
+old = "versionCode getDateSeconds()" + nl + "        versionName getVersionName()"
+new = "versionCode 10000" + nl + '        versionName "1.0.0"'
 if old not in s: raise SystemExit("Could not locate upstream Android version fields")
 p.write_text(s.replace(old, new, 1))
 PY
