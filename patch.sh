@@ -356,12 +356,12 @@ PY
 # Pin the first public Android release identity to V1.0.0.
 python3 - "$SRC/app_mojo/build.gradle" <<'PY'
 from pathlib import Path
-import re,sys
+import sys
 p=Path(sys.argv[1]); s=p.read_text()
-s,n=re.subn(r'versionCode\\s+getDateSeconds\\(\\)\\s+versionName\\s+getVersionName\\(\\)',
-            'versionCode 10000\\n        versionName "1.0.0"', s, count=1)
-if n != 1: raise SystemExit("Could not locate upstream Android version fields")
-p.write_text(s)
+old = "versionCode getDateSeconds()\\n        versionName getVersionName()"
+new = 'versionCode 10000\\n        versionName "1.0.0"'
+if old not in s: raise SystemExit("Could not locate upstream Android version fields")
+p.write_text(s.replace(old, new, 1))
 PY
 
 # Copy the Turkish Android resource overlay and validate it before compiling.
