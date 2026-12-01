@@ -36,3 +36,20 @@ The crash-report API and staff credential service are backend foundations. They 
 
 ## Deploy
 Deploy this directory as a Node.js web service. Build command: `npm install`; start command: `npm start`. Enable HTTPS and configure the environment variables in the hosting dashboard. The hosting platform must provide persistent storage if staff records and reports should survive restarts/redeploys; otherwise use a persistent disk or database before production use.
+
+
+## Gerçek Minecraft sunucusu oluşturma (Pterodactyl)
+
+Web yönetimindeki Sunucu oluşturma merkezi, yalnızca aşağıdaki sunucu ortam değişkenleri tanımlandığında gerçek sunucu tahsis eder. API anahtarlarını GitHub'a veya APK'ya koyma.
+
+- `PTERO_URL`: Pterodactyl panel adresi (HTTPS)
+- `PTERO_APPLICATION_KEY`: Application API anahtarı; yalnızca backend ortamında
+- `PTERO_USER_ID`: Sunucuların atanacağı panel kullanıcı ID'si
+- `PTERO_LOCATION_ID`: Sunucu lokasyon ID'si
+- `PTERO_NEST_ID` ve `PTERO_EGG_ID`: Varsayılan Paper egg tanımı
+- `PTERO_DOCKER_IMAGE` ve `PTERO_STARTUP`: İsteğe bağlı varsayılan container/startup
+- `PTERO_EGG_MAP_JSON`: Diğer yazılımlar için egg eşlemesi; örnek: `{"vanilla":{"nestId":1,"eggId":2},"paper":{"nestId":1,"eggId":3},"fabric":{"nestId":1,"eggId":4},"forge":{"nestId":1,"eggId":5}}`
+- `SLIMC_DOMAIN`: Sahip olunan alan adı (ör. `slimc.net`)
+- `CLOUDFLARE_API_TOKEN` ve `CLOUDFLARE_ZONE_ID`: İsteğe bağlı DNS-only alt alan adı kaydı oluşturmak için
+
+Pterodactyl API anahtarı yalnızca sunucuda saklanır. Sunucu oluşturma, başlatma, durdurma, yeniden başlatma ve silme uçları admin oturumu gerektirir. Pterodactyl kaynak/port kapasitesi sağlamıyorsa işlem hata verir; panel bağlanmadan sahte sunucu veya IP oluşturulmaz. Alan adı kaydı için Cloudflare DNS yetkisi ve gerçek bir alan adı gerekir. Render gibi geçici dosya sistemlerinde JSON kayıtları kalıcı değildir; üretimde persistent disk veya veritabanı bağla.
