@@ -375,14 +375,14 @@ if needle in s and 'android:fontFamily' not in s:
 elif 'android:fontFamily' not in s: raise SystemExit("SLIME font style insertion point missing")
 p.write_text(s)
 PY
-# Pin the first public Android release identity to V1.0.0.
+# Set the major SLIME MC V2.0.0 release identity.
 python3 - "$SRC/app_mojo/build.gradle" <<'PY'
 from pathlib import Path
 import sys
 p=Path(sys.argv[1]); s=p.read_text()
 nl = chr(10)
 old = "versionCode getDateSeconds()" + nl + "        versionName getVersionName()"
-new = "versionCode 10000" + nl + '        versionName "1.0.0"'
+new = "versionCode 20000" + nl + '        versionName "2.0.0"'
 if old not in s: raise SystemExit("Could not locate upstream Android version fields")
 p.write_text(s.replace(old, new, 1))
 PY
