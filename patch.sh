@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-SRC="\${1:?MojoLauncher source directory missing}"
-KIT="\${2:?SLIME-MC repository directory missing}"
+SRC="${1:?MojoLauncher source directory missing}"
+KIT="${2:?SLIME-MC repository directory missing}"
 APP="$SRC/app_mojo/src/main"
 STRINGS="$APP/res/values/strings.xml"
 COLORS="$APP/res/values/colors.xml"
@@ -81,10 +81,10 @@ print(f"[OK] Installed SLIME MC control map: {len(controls)} controls")
 PY
 rsvg-convert -w 512 -h 512 "$KIT/logo.svg" -o "$APP/res/drawable-nodpi/slime_logo.png"
 for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-  density="\${spec%%:*}"; px="\${spec##*:}"; dir="$APP/res/mipmap-$density"; mkdir -p "$dir"
-  convert "$APP/res/drawable-nodpi/slime_logo.png" -resize "\${px}x\${px}" "$dir/ic_launcher.webp"
-  convert "$APP/res/drawable-nodpi/slime_logo.png" -resize "\${px}x\${px}" "$dir/ic_launcher_round.webp"
-  convert "$APP/res/drawable-nodpi/slime_logo.png" -resize "\${px}x\${px}" "$dir/ic_launcher_foreground.webp"
+  density="${spec%%:*}"; px="${spec##*:}"; dir="$APP/res/mipmap-$density"; mkdir -p "$dir"
+  convert "$APP/res/drawable-nodpi/slime_logo.png" -resize "${px}x${px}" "$dir/ic_launcher.webp"
+  convert "$APP/res/drawable-nodpi/slime_logo.png" -resize "${px}x${px}" "$dir/ic_launcher_round.webp"
+  convert "$APP/res/drawable-nodpi/slime_logo.png" -resize "${px}x${px}" "$dir/ic_launcher_foreground.webp"
 done
 cat > "$APP/res/drawable/slime_splash.xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
