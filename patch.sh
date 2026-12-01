@@ -363,4 +363,18 @@ if 'versionName "2.0.0"' not in s: raise SystemExit("Could not set Android versi
 p.write_text(s)
 PY
 
+
+# Copy the Turkish Android resource overlay and validate it before compiling.
+mkdir -p "$APP/res/values-tr"
+cp "$KIT/android-res/values-tr/strings.xml" "$APP/res/values-tr/strings.xml"
+python3 - "$APP/res/values-tr/strings.xml" <<'PY'
+import sys,xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1]).getroot()
+entries=root.findall("string")
+if len(entries) < 150: raise SystemExit("Turkish launcher localization is incomplete")
+names=[entry.attrib.get("name") for entry in entries]
+if len(names) != len(set(names)): raise SystemExit("Duplicate Turkish string resource")
+print(f"[OK] Turkish launcher localization verified: {len(entries)} strings")
+PY
+
 echo "[OK] SLIME MC branding, landscape dashboard, splash, icons and controls installed."
