@@ -83,7 +83,7 @@ function readServers() {
   const value = readJson(serversFile, []);
   return Array.isArray(value) ? value : [];
 }
-const PTERO_URL = String(process.env.PTERO_URL || "").trim().replace(/\\/$/, "");
+const PTERO_URL = String(process.env.PTERO_URL || "").trim().replace(/\/$/, "");
 const PTERO_KEY = String(process.env.PTERO_APPLICATION_KEY || "").trim();
 const PTERO_USER_ID = Number(process.env.PTERO_USER_ID || 0);
 const PTERO_LOCATION_ID = Number(process.env.PTERO_LOCATION_ID || 0);
@@ -91,7 +91,7 @@ const PTERO_EGG_ID = Number(process.env.PTERO_EGG_ID || 0);
 const PTERO_NEST_ID = Number(process.env.PTERO_NEST_ID || 0);
 const PTERO_DOCKER_IMAGE = String(process.env.PTERO_DOCKER_IMAGE || "ghcr.io/pterodactyl/yolks:java_21");
 const PTERO_STARTUP = String(process.env.PTERO_STARTUP || "java -Xms128M -XX:MaxRAMPercentage=90.0 -jar server.jar");
-const PTERO_DOMAIN = String(process.env.SLIMC_DOMAIN || "").trim().replace(/^\\.|\\.$/g, "");
+const PTERO_DOMAIN = String(process.env.SLIMC_DOMAIN || "").trim().replace(/^\.+|\.+$/g, "");
 const CF_TOKEN = String(process.env.CLOUDFLARE_API_TOKEN || "").trim();
 const CF_ZONE = String(process.env.CLOUDFLARE_ZONE_ID || "").trim();
 
