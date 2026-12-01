@@ -104,7 +104,8 @@ function redactSensitive(text) {
     .replace(/(access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password|authorization)\s*[:=]\s*[^\s,;]+/gi, "$1=[REDACTED]")
     .replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer [REDACTED]");
 }
-\napp.get("/health", (_req, res) => res.json({ ok: true, service: "SLIME MC Backend" }));
+
+app.get("/health", (_req, res) => res.json({ ok: true, service: "SLIME MC Backend" }));
 app.get("/api/announcements", (_req, res) => {
   res.set("Cache-Control", "no-store");
   res.json(readAnnouncements());
@@ -270,4 +271,5 @@ app.get("/api/admin/crashes/:id", requireAdmin, (req, res) => {
   if (!report) return res.status(404).json({ error: "Çökme raporu bulunamadı." });
   res.json(report);
 });
-\napp.listen(PORT, "0.0.0.0", () => console.log("SLIME MC backend listening on port " + PORT));
+
+app.listen(PORT, "0.0.0.0", () => console.log("SLIME MC backend listening on port " + PORT));
