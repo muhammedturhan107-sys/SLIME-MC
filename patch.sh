@@ -353,13 +353,13 @@ if needle in s and 'android:fontFamily' not in s:
 elif 'android:fontFamily' not in s: raise SystemExit("SLIME font style insertion point missing")
 p.write_text(s)
 PY
-# Pin the Android package to the requested V2.0.0 release identity.
+# Pin the first public Android release identity to V1.0.0.
 python3 - "$SRC/app_mojo/build.gradle" <<'PY'
 from pathlib import Path
 import sys
 p=Path(sys.argv[1]); s=p.read_text()
 s,n=s.replace('versionCode getDateSeconds()\n        versionName getVersionName()','versionCode 20000\n        versionName "2.0.0"',1),1
-if 'versionName "2.0.0"' not in s: raise SystemExit("Could not set Android versionName 2.0.0")
+if 'versionName "1.0.0"' not in s: raise SystemExit("Could not set Android versionName 1.0.0")
 p.write_text(s)
 PY
 
