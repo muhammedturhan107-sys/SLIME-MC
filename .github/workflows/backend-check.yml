@@ -1,0 +1,56 @@
+name: SLIME MC Backend Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-check.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Syntax check
+        run: node --check server.js
+      - name: API smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOKEN="$(node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))")"
+          HASH="$(node -e "process.stdout.write(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" "$TOKEN")"
+          PORT=3187 SLIME_ADMIN_TOKEN_SHA256="$HASH" node server.js > /tmp/slime-backend.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3187/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3187/health | grep -q '"ok":true'
+          AUTH="$(curl -fsS -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}" http://127.0.0.1:3187/api/admin/auth)"
+          SESSION="$(node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.parse(s).session))" <<< "$AUTH")"
+          STAFF="$(curl -fsS -H "X-Slime-Session: $SESSION" -H 'Content-Type: application/json' -d '{"username":"TestStaff","permissions":["view_crashes"]}' http://127.0.0.1:3187/api/admin/staff)"
+          CODE="$(node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.parse(s).accessCode))" <<< "$STAFF")"
+          curl -fsS -H 'Content-Type: application/json' -d "{\"username\":\"TestStaff\",\"accessCode\":\"$CODE\"}" http://127.0.0.1:3187/api/staff/auth | grep -q '"ok":true'
+          curl -fsS -H 'Content-Type: application/json' -d '{"launcherVersion":"1.0.0","minecraftVersion":"1.21.11","device":"CI","log":"Test crash log"}' http://127.0.0.1:3187/api/crash-reports | grep -q '"reportId"'
+          curl -fsS -H "X-Slime-Session: $SESSION" http://127.0.0.1:3187/api/admin/crashes | grep -q '1.21.11'
+          echo "Backend syntax and API smoke tests passed."
