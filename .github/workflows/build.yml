@@ -3,6 +3,13 @@ name: SLIME MC Android APK
 on:
   push:
     branches: [main]
+    paths:
+      - 'patch.sh'
+      - 'launcher_home.xml'
+      - 'default.json'
+      - 'logo.svg'
+      - 'catalog/**'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
@@ -10,7 +17,7 @@ permissions:
 
 concurrency:
   group: slime-mc-build
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
