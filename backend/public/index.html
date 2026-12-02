@@ -66,5 +66,6 @@ $("createServerBtn").onclick=async()=>{
   finally{button.disabled=false;button.textContent="Sunucu oluştur"}
 };
 
-\n$("logoutBtn").onclick=async()=>{try{await api("/api/admin/logout",{method:"POST"})}catch{}session="";$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("adminFile").value="";$("adminCode").value=""};
+
+$("logoutBtn").onclick=async()=>{try{await api("/api/admin/logout",{method:"POST"})}catch{}session="";$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("adminFile").value="";$("adminCode").value=""};
 </script></body></html>
