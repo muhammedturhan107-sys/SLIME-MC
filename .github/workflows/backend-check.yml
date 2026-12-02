@@ -48,7 +48,9 @@ jobs:
           set -euo pipefail
           TOKEN="$(node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))")"
           HASH="$(node -e "process.stdout.write(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" "$TOKEN")"
-          PORT=3187 SLIME_ADMIN_TOKEN_SHA256="$HASH" node server.js > /tmp/slime-backend.log 2>&1 &
+          ADMIN_CODE="$(node -e "process.stdout.write(require('crypto').randomBytes(48).toString('base64url'))")"
+          CODE_HASH="$(node -e "process.stdout.write(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" "$ADMIN_CODE")"
+          PORT=3187 SLIME_ADMIN_TOKEN_SHA256="$HASH" SLIME_ADMIN_CODE_SHA256="$CODE_HASH" node server.js > /tmp/slime-backend.log 2>&1 &
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
@@ -58,6 +60,9 @@ jobs:
           curl -fsS http://127.0.0.1:3187/health | grep -q '"ok":true'
           AUTH="$(curl -fsS -H 'Content-Type: application/json' -d "{\"token\":\"$TOKEN\"}" http://127.0.0.1:3187/api/admin/auth)"
           SESSION="$(node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.parse(s).session))" <<< "$AUTH")"
+          CODE_AUTH="$(curl -fsS -H 'Content-Type: application/json' -d "{\"code\":\"$ADMIN_CODE\"}" http://127.0.0.1:3187/api/admin/auth)"
+          CODE_SESSION="$(node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.parse(s).session))" <<< "$CODE_AUTH")"
+          test -n "$CODE_SESSION"
           STAFF="$(curl -fsS -H "X-Slime-Session: $SESSION" -H 'Content-Type: application/json' -d '{"username":"TestStaff","permissions":["view_crashes"]}' http://127.0.0.1:3187/api/admin/staff)"
           CODE="$(node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.parse(s).accessCode))" <<< "$STAFF")"
           curl -fsS -H 'Content-Type: application/json' -d "{\"username\":\"TestStaff\",\"accessCode\":\"$CODE\"}" http://127.0.0.1:3187/api/staff/auth | grep -q '"ok":true'
