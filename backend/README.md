@@ -4,7 +4,8 @@ Node.js 20+ service for the SLIME MC admin panel, announcements, staff access co
 
 ## Environment
 - PORT: hosting platform port (default 3000)
-- SLIME_ADMIN_TOKEN_SHA256: SHA-256 hex digest of the owner admin token; never put the raw token in GitHub
+- SLIME_ADMIN_TOKEN_SHA256: SHA-256 hex digest of the admin.txt token (optional if code login is configured)
+- SLIME_ADMIN_CODE_SHA256: SHA-256 hex digest of the long fallback owner code (optional if file login is configured)
 - CURSEFORGE_API_KEY: official CurseForge API key; server-side only, never ship it in the APK
 
 Generate the owner token and hash locally in Termux:
@@ -13,7 +14,7 @@ Generate the owner token and hash locally in Termux:
 node -e "const c=require('crypto');const t=c.randomBytes(48).toString('base64url');console.log('ADMIN.TXT CONTENT:\\n'+t+'\\n\\nSERVER ENV HASH:\\n'+c.createHash('sha256').update(t).digest('hex'))"
 ```
 
-Keep the first value in a private admin.txt file and set the hash as `SLIME_ADMIN_TOKEN_SHA256`. Never commit either value. The web panel sends the token over HTTPS for verification. The backend stores only the hash in the hosting environment.
+Keep the first value in a private admin.txt file and set the hash as `SLIME_ADMIN_TOKEN_SHA256`. Never commit either value. The web panel supports both admin.txt upload and manual long-code login. For the fallback code, generate a separate random value and SHA-256 hash; set the hash as SLIME_ADMIN_CODE_SHA256 in the hosting environment. The backend stores only hashes in environment variables. Never commit raw tokens or codes.
 
 ## Routes
 - `GET /health`
