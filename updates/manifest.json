@@ -1,11 +1,11 @@
 {
   "product": "SLIME MC",
   "channel": "stable",
-  "version": "1.0.0",
-  "build": 1,
-  "minimumLauncherVersion": "1.0.0",
+  "version": "3.0.0",
+  "build": 30000,
+  "minimumLauncherVersion": "3.0.0",
   "publishedAt": null,
-  "releaseNotes": "İlk SLIME MC özel sürümü.",
+  "releaseNotes": "SLIME MC V3: cihaz tanı merkezi, Android OpenGL ES raporu ve profil ayar yedekleme araçları. LTW uyumluluğu cihaz bazında ayrıca doğrulanmalıdır.",
   "patches": [],
   "fullApk": { "required": true, "url": null, "sha256": null }
 }

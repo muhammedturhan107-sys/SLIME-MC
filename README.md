@@ -1,27 +1,18 @@
-# SLIME MC V2.0.0 — Özel launcher ve yönetim platformu
+# SLIME MC V3.0.0 — Android Minecraft Java Launcher
 
-SLIME MC, MojoLauncher tabanlı Android Minecraft Java başlatıcısıdır. Bu depo, ilk halka açık V1.0.0 sürümünün kaynaklarını ve sunucu tarafı servislerini içerir.
+SLIME MC, MojoLauncher tabanlı Android Minecraft Java başlatıcısıdır. V3 sürümü, mevcut V2 arayüzünü ve servislerini koruyarak cihaz tanılama ve profil yedekleme araçlarını ekler.
 
-## V1.0.0 temel paketi
-- SLIME MC marka kimliği, koyu tema ve özel ana ekran.
-- Türkçe launcher kaynakları.
-- Minecraft Java 1.21.11 için Türkçe kaynak paketi kurulumu.
-- Özel mobil kontrol haritası ve mevcut kontrol dosyasını yedekleyerek yükseltme.
-- SLIME MC duyuru servisi ve yönetim paneli.
-- Sunucu/oyun kataloğu için Modrinth ve CurseForge arama istemcisi altyapısı.
+## V3 yenilikleri
+- Cihaz Analiz Merkezi: Android sürümü, desteklenen CPU ABI'leri, RAM durumu, launcher heap sınırı ve Android OpenGL ES üretici/renderer/sürüm bilgisini gösterir.
+- Tanı raporu: Cihaz ve seçili Minecraft profili hakkındaki teknik bilgileri tek dokunuşla panoya kopyalar.
+- Profil ayar yedeği: Seçili profilde bulunan options.txt, servers.dat, optionsof.txt ve optionsshaders.txt dosyalarını uygulamanın özel yedek klasörüne ZIP olarak kaydeder. Dünya kayıtları ve mod JAR dosyaları bu yedeğe dahil edilmez.
+- Türkçe arayüz, özel kontroller, duyurular, sunucu durumu ve Modrinth/CurseForge kataloğu korunur.
 
-## Yönetim ve destek servisleri
-- Web panelinden admin.txt dosyası veya ayrı uzun yönetici koduyla ana yönetici girişi.
-- Yetkili hesapları için tek seferlik erişim kodu oluşturma ve yetki iptali.
-- Oyuncu çökme raporlarını alma ve web panelinde inceleme.
-- Launcher sürüm manifesti yayınlama.
+## Uyumluluk notu
+Cihaz Analiz Merkezi Android OpenGL ES bağlamını ölçer. Minecraft'ın kendi LWJGL/GL4ES katmanı, LTW (load-time weaving) veya belirli bir Minecraft sürümü için çalışma garantisi vermez. Bu alanlar gerçek oyun başlatma testi gerektirir.
 
-## Önemli kapsam notu
-Pterodactyl ve DNS sağlayıcı bilgileri sunucu ortamında yapılandırılmadan gerçek sunucu tahsisi ve .slimc.net DNS kaydı çalışmaz. Modpack'lerin otomatik kurulumu, plugin'lerin uzak sunucuya yüklenmesi, tam otomatik APK güncellemesi ve cihaz üzerinde performans/stabilite testleri henüz tamamlanmış özellikler değildir. Bunlar ayrı entegrasyon, altyapı ve gerçek cihaz testleri gerektirir. Bu nedenle V1.0.0 etiketi ilk halka açık paket kimliğidir; her planlanan modülün hazır olduğu iddiası değildir.
+## Derleme ve test
+GitHub Actions içindeki SLIME MC Android APK iş akışı tam runtime APK'sını üretir; ZIP bütünlüğü, APK imzası ve paket metaverisi kontrol edilir. SLIME MC Backend Check Node.js sözdizimi ve API duman testlerini çalıştırır.
 
-## Derleme
-GitHub Actions içindeki `SLIME MC Android APK` iş akışı `:app_mojo:assembleDebug` göreviyle APK üretir. Backend için `SLIME MC Backend Check` iş akışı sözdizimi ve API duman testleri çalıştırır.
-
-
-## Web yönetim paneli ve sunucu yönetimi
-Web yönetim panelinde admin.txt girişi, duyuru yönetimi, güncelleme manifesti, yetkili hesapları, çökme raporları ve Pterodactyl üzerinden sunucu oluşturma/başlatma/durdurma/silme arayüzü bulunur. Gerçek sunucu oluşturma için `backend/README.md` içindeki sağlayıcı ortam değişkenleri gerekir. Sağlayıcı bağlanmadığında sistem sahte IP veya sahte sunucu üretmez.
+## Backend ve sunucu oluşturma
+Yönetim paneli, duyurular, yetkili erişimi, çökme raporları, CurseForge proxy ve Pterodactyl yönetimi backend'de bulunur. Gerçek sunucu tahsisi için backend/README.md içindeki sağlayıcı ortam değişkenleri gerekir. Pterodactyl/Cloudflare yapılandırması yoksa uygulama sahte sunucu veya IP üretmez.

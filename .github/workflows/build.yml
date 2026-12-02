@@ -2,10 +2,11 @@ name: SLIME MC Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, v3-development]
     paths:
       - 'patch.sh'
       - 'launcher_home.xml'
+      - 'launcher_home_portrait.xml'
       - 'default.json'
       - 'logo.svg'
       - 'catalog/**'

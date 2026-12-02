@@ -7,7 +7,7 @@ STRINGS="$APP/res/values/strings.xml"
 COLORS="$APP/res/values/colors.xml"
 MANIFEST="$APP/AndroidManifest.xml"
 ASSETS="$APP/assets"
-for f in "$STRINGS" "$COLORS" "$MANIFEST" "$KIT/logo.svg" "$KIT/default.json" "$KIT/launcher_home.xml" "$KIT/launcher_home_portrait.xml" "$KIT/launcher_shell.xml" "$KIT/android-res/slime_settings.xml"; do
+for f in "$STRINGS" "$COLORS" "$MANIFEST" "$KIT/logo.svg" "$KIT/default.json" "$KIT/launcher_home.xml" "$KIT/launcher_home_portrait.xml" "$KIT/launcher_shell.xml" "$KIT/android-res/slime_settings.xml" "$KIT/catalog/SlimeDeviceCenterActivity.java"; do
   test -f "$f" || { echo "[ERROR] Required file missing: $f"; exit 1; }
 done
 python3 - "$APP/res" <<'PY'
@@ -158,6 +158,7 @@ PY
 # Install the SLIME MC server gate and quick-play integration.
 mkdir -p "$SRC/app_mojo/src/main/java/git/artdeell/mojo"
 cp "$KIT/catalog/SlimeServerGate.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeServerGate.java"
+cp "$KIT/catalog/SlimeDeviceCenterActivity.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeDeviceCenterActivity.java"
 cp "$KIT/catalog/SlimeCatalogActivity.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeCatalogActivity.java"
 python3 - "$MANIFEST" <<'PY'
 from pathlib import Path
@@ -430,3 +431,39 @@ print(f"[OK] Turkish launcher localization verified: {len(entries)} strings")
 PY
 
 echo "[OK] SLIME MC responsive custom dashboard, branded shell, splash, icons and controls installed."
+
+
+# Register and connect the SLIME MC V3 device center after all existing customizations.
+python3 - "$MANIFEST" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/fragments/MainMenuFragment.java" "$SRC/app_mojo/build.gradle" <<'PY'
+from pathlib import Path
+import sys
+manifest, menu, gradle = map(Path, sys.argv[1:])
+s = manifest.read_text()
+entry = '        <activity android:name=".SlimeDeviceCenterActivity" android:exported="false" />'
+if entry not in s:
+    marker = '    </application>'
+    if marker not in s: raise SystemExit("Android application manifest section not found")
+    s = s.replace(marker, entry + '\n' + marker, 1)
+manifest.write_text(s)
+
+s = menu.read_text()
+if 'import git.artdeell.mojo.SlimeDeviceCenterActivity;' not in s:
+    anchor = 'import git.artdeell.mojo.SlimeServerGate;'
+    if anchor not in s: raise SystemExit("SLIME server gate import not found")
+    s = s.replace(anchor, anchor + '\nimport git.artdeell.mojo.SlimeDeviceCenterActivity;', 1)
+binding = 'Button mCreateServerButton = view.findViewById(R.id.create_server_button);'
+if 'mDeviceCenterButton = view.findViewById(R.id.device_center_button)' not in s:
+    if binding not in s: raise SystemExit("SLIME create-server button binding not found")
+    s = s.replace(binding, binding + '\n        Button mDeviceCenterButton = view.findViewById(R.id.device_center_button);', 1)
+listener = 'mCreateServerButton.setOnClickListener(v -> Tools.openURL(requireActivity(), "https://slime-mc-backend.onrender.com/#serverManager"));'
+if 'mDeviceCenterButton.setOnClickListener' not in s:
+    if listener not in s: raise SystemExit("SLIME create-server click listener not found")
+    s = s.replace(listener, listener + '\n        mDeviceCenterButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), SlimeDeviceCenterActivity.class)));', 1)
+menu.write_text(s)
+
+s = gradle.read_text()
+s = s.replace('versionCode 20000', 'versionCode 30000').replace('versionName "2.0.0"', 'versionName "3.0.0"')
+if 'versionCode 30000' not in s or 'versionName "3.0.0"' not in s:
+    raise SystemExit("SLIME MC V3 Android version fields were not updated")
+gradle.write_text(s)
+PY

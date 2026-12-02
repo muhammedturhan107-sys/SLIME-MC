@@ -2,7 +2,7 @@ name: SLIME MC Backend Check
 
 on:
   push:
-    branches: [main]
+    branches: [main, v3-development]
     paths:
       - 'backend/**'
       - '.github/workflows/backend-check.yml'
