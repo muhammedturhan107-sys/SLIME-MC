@@ -1,11 +1,15 @@
 {
   "product": "SLIME MC",
   "channel": "stable",
-  "version": "1.0.0",
-  "build": 1,
-  "minimumLauncherVersion": "1.0.0",
+  "version": "3.0.0",
+  "build": 30000,
+  "minimumLauncherVersion": "3.0.0",
   "publishedAt": null,
-  "releaseNotes": "İlk SLIME MC özel sürümü.",
+  "releaseNotes": "Yönetici paneli ve sunucu oluşturma kısayolları OYNA öncesi profil alanına taşındı. LTW desteklenmeyen cihazlarda uygun Mesa/Vulkan varsa Zink yedek renderer olarak denenir.",
   "patches": [],
-  "fullApk": { "required": true, "url": null, "sha256": null }
+  "fullApk": {
+    "required": true,
+    "url": null,
+    "sha256": null
+  }
 }
