@@ -160,6 +160,27 @@
                 android:text="OYNA tuşu sunucu durumunu üç kez kontrol eder ve desteklenen sürümlerde otomatik bağlanır."
                 android:textColor="@color/secondary_text"
                 android:textSize="10sp"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/admin_panel_button"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:text="YÖNETİCİ PANELİ"
+                android:textSize="10sp"/>
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/create_server_button"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="SUNUCU OLUŞTUR"
+                android:textSize="10sp"/>
+        </LinearLayout>
         </LinearLayout>
     </LinearLayout>
     <LinearLayout
@@ -225,27 +246,6 @@
             android:text="DOSYALAR"
             android:textSize="10sp"
             android:drawableStart="@drawable/ic_px_folder"/>
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal"
-            android:gravity="center">
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/admin_panel_button"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="YÖNETİCİ PANELİ"
-                android:textSize="10sp"/>
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/create_server_button"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:text="SUNUCU OLUŞTUR"
-                android:textSize="10sp"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
