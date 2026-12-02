@@ -1,4 +1,4 @@
-# SLIME MC V2.0.0 — Özel launcher ve yönetim platformu
+# SLIME MC V3.0.0 — Özel launcher ve yönetim platformu
 
 SLIME MC, MojoLauncher tabanlı Android Minecraft Java başlatıcısıdır. Bu depo, ilk halka açık V1.0.0 sürümünün kaynaklarını ve sunucu tarafı servislerini içerir.
 
@@ -25,3 +25,9 @@ GitHub Actions içindeki `SLIME MC Android APK` iş akışı `:app_mojo:assemble
 
 ## Web yönetim paneli ve sunucu yönetimi
 Web yönetim panelinde admin.txt girişi, duyuru yönetimi, güncelleme manifesti, yetkili hesapları, çökme raporları ve Pterodactyl üzerinden sunucu oluşturma/başlatma/durdurma/silme arayüzü bulunur. Gerçek sunucu oluşturma için `backend/README.md` içindeki sağlayıcı ortam değişkenleri gerekir. Sağlayıcı bağlanmadığında sistem sahte IP veya sahte sunucu üretmez.
+
+
+## V3.0.0
+- Yönetici paneli ve sunucu oluşturma kısayolları sürüm/profil seçiminin hemen altına, OYNA düğmesinden önce taşındı.
+- LTW desteklenmediğinde, yalnızca cihazda Mesa kitaplıkları ve Vulkan gerçekten mevcutsa Zink'e otomatik geçiş denenir. Uyumluluk kontrolü devre dışı bırakılmaz.
+- APK derlemesi ve cihazda gerçek oyun açılışı ayrı doğrulamalardır; cihaz testi yapılmadan kesin uyumluluk iddiası verilmez.
