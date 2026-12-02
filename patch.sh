@@ -240,7 +240,7 @@ old='mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), get
 new='''mDiscordButton.setOnClickListener(v -> SlimeServerGate.check(requireActivity(), (online, attempts, detail) -> {
             new android.app.AlertDialog.Builder(requireActivity())
                     .setTitle(online ? "SLIME MC sunucusu çevrimiçi" : "SLIME MC sunucusuna ulaşılamadı")
-                    .setMessage("Sunucu: " + SlimeServerGate.HOST + "\nDeneme: " + attempts + "/3\n\n" + detail)
+                    .setMessage("Sunucu: " + SlimeServerGate.HOST + "\\nDeneme: " + attempts + "/3\\n\\n" + detail)
                     .setPositiveButton("Tamam", null)
                     .show();
         }));'''
