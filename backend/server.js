@@ -9,6 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const ADMIN_HASH = String(process.env.SLIME_ADMIN_TOKEN_SHA256 || "").trim().toLowerCase();
+const ADMIN_CODE_HASH = String(process.env.SLIME_ADMIN_CODE_SHA256 || "").trim().toLowerCase();
 const CURSEFORGE_KEY = String(process.env.CURSEFORGE_API_KEY || "");
 const SESSION_TTL_MS = 4 * 60 * 60 * 1000;
 const sessions = new Map();
@@ -170,14 +171,23 @@ app.get("/api/updates/manifest", (_req, res) => {
   res.json(manifest);
 });
 app.post("/api/admin/auth", rateLimit({ windowMs: 60000, max: 5 }), (req, res) => {
-  if (!ADMIN_HASH) return res.status(503).json({ error: "Admin doğrulaması henüz yapılandırılmadı." });
+  if (!ADMIN_HASH && !ADMIN_CODE_HASH) {
+    return res.status(503).json({ error: "Admin girişi yapılandırılmamış. Render ortamına SLIME_ADMIN_TOKEN_SHA256 veya SLIME_ADMIN_CODE_SHA256 eklenmeli." });
+  }
   const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
-  if (token.length < 32 || token.length > 4096) return res.status(401).json({ error: "Admin dosyası geçersiz." });
-  const suppliedHash = crypto.createHash("sha256").update(token, "utf8").digest("hex");
-  if (!safeEqualHex(suppliedHash, ADMIN_HASH)) return res.status(401).json({ error: "Admin dosyası doğrulanamadı." });
+  const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
+  if (token && (token.length < 32 || token.length > 4096)) return res.status(401).json({ error: "admin.txt dosyasının içeriği geçersiz." });
+  if (code && (code.length < 48 || code.length > 256)) return res.status(401).json({ error: "Yönetici kodu biçimi geçersiz." });
+  if (!token && !code) return res.status(401).json({ error: "admin.txt dosyası seç veya uzun yönetici kodunu gir." });
+  const tokenHash = token ? crypto.createHash("sha256").update(token, "utf8").digest("hex") : "";
+  const codeHash = code ? crypto.createHash("sha256").update(code, "utf8").digest("hex") : "";
+  const validToken = Boolean(token && ADMIN_HASH && safeEqualHex(tokenHash, ADMIN_HASH));
+  const validCode = Boolean(code && ADMIN_CODE_HASH && safeEqualHex(codeHash, ADMIN_CODE_HASH));
+  if (!validToken && !validCode) return res.status(401).json({ error: "Dosya veya yönetici kodu doğrulanamadı. Diğer giriş yöntemini deneyebilirsin." });
   const sessionId = crypto.randomBytes(32).toString("base64url");
   sessions.set(sessionId, { role: "owner", expiresAt: Date.now() + SESSION_TTL_MS });
-  res.json({ ok: true, session: sessionId, expiresInSeconds: SESSION_TTL_MS / 1000 });
+  res.set("Cache-Control", "no-store");
+  res.json({ ok: true, session: sessionId, expiresInSeconds: SESSION_TTL_MS / 1000, method: validToken ? "file" : "code" });
 });
 app.post("/api/admin/logout", requireAdmin, (req, res) => {
   sessions.delete(req.headers["x-slime-session"]);
