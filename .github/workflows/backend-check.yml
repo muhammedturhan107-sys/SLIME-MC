@@ -28,6 +28,18 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Admin page JavaScript syntax check
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("public/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("Admin page script block not found")
+          Path("/tmp/slime-admin.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/slime-admin.js
       - name: Syntax check
         run: node --check server.js
       - name: API smoke test
