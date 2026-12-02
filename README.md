@@ -11,7 +11,7 @@ SLIME MC, MojoLauncher tabanlı Android Minecraft Java başlatıcısıdır. Bu d
 - Sunucu/oyun kataloğu için Modrinth ve CurseForge arama istemcisi altyapısı.
 
 ## Yönetim ve destek servisleri
-- Web panelinden admin.txt ile ana yönetici girişi.
+- Web panelinden admin.txt dosyası veya ayrı uzun yönetici koduyla ana yönetici girişi.
 - Yetkili hesapları için tek seferlik erişim kodu oluşturma ve yetki iptali.
 - Oyuncu çökme raporlarını alma ve web panelinde inceleme.
 - Launcher sürüm manifesti yayınlama.
