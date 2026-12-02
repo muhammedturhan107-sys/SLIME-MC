@@ -230,6 +230,18 @@
             android:layout_width="match_parent"
             android:layout_height="42dp"
             android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/device_center_button"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="CİHAZ ANALİZİ / YEDEK"
+                android:textSize="10sp"/>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="4dp"
             android:orientation="horizontal"
             android:gravity="center">
             <com.kdt.mcgui.LauncherMenuButton
