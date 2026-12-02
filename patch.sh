@@ -230,17 +230,17 @@ if 'mCatalogButton.setOnClickListener' not in s:
 if 'mAdminPanelButton = view.findViewById(R.id.admin_panel_button)' not in s:
     anchor='Button mCatalogButton = view.findViewById(R.id.catalog_button);'
     if anchor not in s: raise SystemExit('SLIME admin panel button binding point not found')
-    s=s.replace(anchor, anchor + '\\n        Button mAdminPanelButton = view.findViewById(R.id.admin_panel_button);\\n        Button mCreateServerButton = view.findViewById(R.id.create_server_button);',1)
+    s=s.replace(anchor, anchor + '\n        Button mAdminPanelButton = view.findViewById(R.id.admin_panel_button);\n        Button mCreateServerButton = view.findViewById(R.id.create_server_button);',1)
 if 'mAdminPanelButton.setOnClickListener' not in s:
     anchor='mCatalogButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), SlimeCatalogActivity.class)));'
     if anchor not in s: raise SystemExit('SLIME catalog click listener point not found')
-    s=s.replace(anchor, anchor + '\\n        mAdminPanelButton.setOnClickListener(v -> Tools.openURL(requireActivity(), "https://slime-mc-backend.onrender.com/"));\\n        mCreateServerButton.setOnClickListener(v -> Tools.openURL(requireActivity(), "https://slime-mc-backend.onrender.com/#serverManager"));',1)
+    s=s.replace(anchor, anchor + '\n        mAdminPanelButton.setOnClickListener(v -> Tools.openURL(requireActivity(), "https://slime-mc-backend.onrender.com/"));\n        mCreateServerButton.setOnClickListener(v -> Tools.openURL(requireActivity(), "https://slime-mc-backend.onrender.com/#serverManager"));',1)
 
 old='mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));'
 new='''mDiscordButton.setOnClickListener(v -> SlimeServerGate.check(requireActivity(), (online, attempts, detail) -> {
             new android.app.AlertDialog.Builder(requireActivity())
                     .setTitle(online ? "SLIME MC sunucusu çevrimiçi" : "SLIME MC sunucusuna ulaşılamadı")
-                    .setMessage("Sunucu: " + SlimeServerGate.HOST + "\\nDeneme: " + attempts + "/3\\n\\n" + detail)
+                    .setMessage("Sunucu: " + SlimeServerGate.HOST + "\nDeneme: " + attempts + "/3\n\n" + detail)
                     .setPositiveButton("Tamam", null)
                     .show();
         }));'''
