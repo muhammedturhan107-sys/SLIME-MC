@@ -198,6 +198,26 @@
             android:layout_marginTop="8dp"
             android:orientation="horizontal">
             <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/admin_panel_button"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="YÖNETİCİ PANELİ"
+                android:textSize="10sp"/>
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/create_server_button"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="SUNUCU OLUŞTUR"
+                android:textSize="10sp"/>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <com.kdt.mcgui.LauncherMenuButton
                 android:id="@+id/share_logs_button"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
