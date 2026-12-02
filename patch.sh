@@ -205,6 +205,56 @@ if method not in s:
 p.write_text(s)
 PY
 
+
+# V3: use a supported Vulkan/Zink renderer when LTW is unavailable.
+python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/utils/jre/GameRunner.java" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); s=p.read_text()
+old='''            // Block Sodium from running with GL4ES on 1.17+
+            if(!isCompatContext(versionInfo) && isGl4es && hasSodium(gamedir)) {
+                switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_sodium_not_supported);
+            }
+
+            // Switch renderer to LTW when running 1.21.5
+            if(!isGl4esCompatible(versionInfo) && isGl4es) {
+                switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_version_not_supported);
+            }'''
+new='''            RenderSpec zink = GameRenderer.getKnownRenderer(Renderers.ZINK_RENDERER);
+            boolean zinkSupported = zink != null && zink.compatibleDevice(activity);
+
+            // Prefer LTW. If unavailable, try Zink only when Mesa libraries and Vulkan are present.
+            if(!isCompatContext(versionInfo) && isGl4es && hasSodium(gamedir)) {
+                if (ltwSupported) {
+                    switchRendererIfSupported(true, ltw, gameRenderer, instance, activity, R.string.compat_sodium_not_supported);
+                } else if (zinkSupported) {
+                    switchRendererIfSupported(true, zink, gameRenderer, instance, activity, R.string.compat_sodium_not_supported);
+                } else {
+                    switchRendererIfSupported(false, ltw, gameRenderer, instance, activity, R.string.compat_sodium_not_supported);
+                }
+                renderer = gameRenderer.getCurrentRenderer();
+                isGl4es = renderer instanceof GLESRenderSpec.GL4ESRenderSpec;
+            }
+
+            // Minecraft 1.21.5+ cannot use GL4ES. Never bypass this compatibility check.
+            if(!isGl4esCompatible(versionInfo) && isGl4es) {
+                if (ltwSupported) {
+                    switchRendererIfSupported(true, ltw, gameRenderer, instance, activity, R.string.compat_version_not_supported);
+                } else if (zinkSupported) {
+                    switchRendererIfSupported(true, zink, gameRenderer, instance, activity, R.string.compat_version_not_supported);
+                } else {
+                    switchRendererIfSupported(false, ltw, gameRenderer, instance, activity, R.string.compat_version_not_supported);
+                }
+                renderer = gameRenderer.getCurrentRenderer();
+            }'''
+if old not in s:
+    if 'Never bypass this compatibility check.' not in s:
+        raise SystemExit('Renderer compatibility block not found; refusing unsafe patch')
+else:
+    s=s.replace(old,new,1)
+p.write_text(s)
+PY
+
 # Install the live announcement client and connect the launcher news button.
 cp "$KIT/catalog/SlimeAnnouncements.java" "$SRC/app_mojo/src/main/java/git/artdeell/mojo/SlimeAnnouncements.java"
 python3 - "$SRC/app_mojo/src/main/java/git/artdeell/mojo/fragments/MainMenuFragment.java" <<'PY'
