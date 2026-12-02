@@ -164,10 +164,15 @@
     </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="88dp"
         android:layout_marginTop="8dp"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:gravity="center">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:orientation="horizontal"
+            android:gravity="center">
         <!-- Hidden compatibility views for legacy Java lookups. -->
         <Button
             android:id="@+id/news_button"
@@ -220,5 +225,27 @@
             android:text="DOSYALAR"
             android:textSize="10sp"
             android:drawableStart="@drawable/ic_px_folder"/>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal"
+            android:gravity="center">
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/admin_panel_button"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="YÖNETİCİ PANELİ"
+                android:textSize="10sp"/>
+            <com.kdt.mcgui.LauncherMenuButton
+                android:id="@+id/create_server_button"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="SUNUCU OLUŞTUR"
+                android:textSize="10sp"/>
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>
