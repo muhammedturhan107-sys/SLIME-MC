@@ -1,0 +1,57 @@
+name: Falix OIDC Connection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: falix-oidc-connection
+  cancel-in-progress: true
+
+jobs:
+  connect:
+    name: Authenticate with Falix
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sign in to Falix
+        shell: bash
+        env:
+          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" || -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]]; then
+            echo "::error::GitHub Actions OIDC is not available for this job."
+            exit 1
+          fi
+
+          ID_TOKEN="$(curl --fail --silent --show-error \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https://client.falixnodes.net/api/v2" \
+            | jq -er '.value')"
+
+          TOKEN_RESPONSE="$(curl --fail --silent --show-error \
+            https://client.falixnodes.net/api/v2/oauth2/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+            -d subject_token_type=urn:ietf:params:oauth:token-type:id_token \
+            -d connection=reg_bOeuBemoX3tGMVWfOpYQfnGMgE \
+            --data-urlencode "subject_token=${ID_TOKEN}")"
+
+          FALIX_TOKEN="$(printf '%s' "$TOKEN_RESPONSE" | jq -er '.access_token')"
+          echo "::add-mask::$FALIX_TOKEN"
+
+          ACCOUNT="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${FALIX_TOKEN}" \
+            https://client.falixnodes.net/api/v2/me)"
+
+          USERNAME="$(printf '%s' "$ACCOUNT" | jq -er '.data.account.username')"
+          SCOPES="$(printf '%s' "$ACCOUNT" | jq -r '.data.key.scopes // [] | join(", ")')"
+
+          echo "Falix OIDC authentication succeeded."
+          echo "Connected Falix account: $USERNAME"
+          echo "Granted scopes: $SCOPES"
