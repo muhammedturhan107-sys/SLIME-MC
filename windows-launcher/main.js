@@ -280,39 +280,53 @@ ipcMain.handle("game:launch", async (_event, settings) => {
     const selectedJava = await resolveJava(version, javaPath);
     send("launcher:log", "Java hazır. Minecraft dosyaları kontrol ediliyor…");
 
-    const client = new Client();
-    client.on("debug", message => {
-      const line = String(message || "");
-      if (/error|failed|retry/i.test(line)) send("launcher:log", line.slice(0, 500));
-    });
-    client.on("progress", progress => {
-      send("launcher:progress", {
-        type: String(progress?.type || progress?.task || "Minecraft dosyaları indiriliyor"),
-        current: Number(progress?.current) || 0,
-        total: Number(progress?.total) || 0
+    let child = null;
+    let lastLaunchError = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const client = new Client();
+      client.on("debug", message => {
+        const line = String(message || "");
+        if (/error|failed|retry/i.test(line)) send("launcher:log", line.slice(0, 500));
       });
-    });
-    client.on("download-status", status => {
-      send("launcher:progress", {
-        type: "Minecraft dosyaları indiriliyor",
-        current: Number(status?.current) || 0,
-        total: Number(status?.total) || 0
+      client.on("progress", progress => {
+        send("launcher:progress", {
+          type: String(progress?.type || progress?.task || "Minecraft dosyaları indiriliyor"),
+          current: Number(progress?.current) || 0,
+          total: Number(progress?.total) || 0
+        });
       });
-    });
+      client.on("download-status", status => {
+        send("launcher:progress", {
+          type: "Minecraft dosyaları indiriliyor",
+          current: Number(status?.current) || 0,
+          total: Number(status?.total) || 0
+        });
+      });
 
-    const options = {
-      authorization: account,
-      root: gameRoot(),
-      cache: path.join(gameRoot(), "cache"),
-      timeout: 180000,
-      version: { number: version, type: "release" },
-      memory: { min: minRam + "G", max: maxRam + "G" },
-      javaPath: selectedJava,
-      ...(serverAddress ? { quickPlay: { type: "multiplayer", identifier: serverAddress } } : {})
-    };
+      const options = {
+        authorization: account,
+        root: gameRoot(),
+        cache: path.join(gameRoot(), "cache"),
+        timeout: 180000,
+        version: { number: version, type: "release" },
+        memory: { min: minRam + "G", max: maxRam + "G" },
+        javaPath: selectedJava,
+        ...(serverAddress ? { quickPlay: { type: "multiplayer", identifier: serverAddress } } : {})
+      };
 
-    send("launcher:log", "Minecraft kurulumu başladı. Tamamlanan dosyalar oyun klasöründe tutulur; kesilirse tekrar deneyebilirsin.");
-    const child = await client.launch(options);
+      try {
+        send("launcher:log", "Minecraft dosyaları hazırlanıyor (deneme " + attempt + "/3)…");
+        child = await client.launch(options);
+        break;
+      } catch (error) {
+        lastLaunchError = error;
+        if (attempt < 3) {
+          send("launcher:log", "İndirme/başlatma hatası: " + (error?.message || error) + " • tekrar deneniyor…");
+          await sleep(1800 * attempt);
+        }
+      }
+    }
+    if (!child) throw lastLaunchError || new Error("Minecraft başlatma denemeleri başarısız oldu.");
     gameProcess = child;
     launching = false;
     send("launcher:state", { state: "running", text: "Minecraft çalışıyor." });
