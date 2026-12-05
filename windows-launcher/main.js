@@ -81,12 +81,16 @@ ipcMain.handle("account:login", async () => {
     send("launcher:log", "Microsoft giriş penceresi açılıyor…");
     const xboxManager = await authManager.launch("electron");
     const token = await xboxManager.getMinecraft();
-    if (!token || !token.access_token || !token.name || !token.uuid) {
+    if (!token || typeof token.mclc !== "function") {
+      throw new Error("Microsoft oturumu Minecraft Launcher Core biçimine dönüştürülemedi.");
+    }
+    const authorization = token.mclc();
+    if (!authorization || !authorization.access_token || !authorization.name || !authorization.uuid) {
       throw new Error("Microsoft hesabında Minecraft Java Edition lisansı veya geçerli profil bulunamadı.");
     }
-    saveAccount(token);
-    send("launcher:log", token.name + " hesabıyla giriş başarılı.");
-    return { ok: true, username: token.name, uuid: token.uuid };
+    saveAccount(authorization);
+    send("launcher:log", authorization.name + " hesabıyla giriş başarılı.");
+    return { ok: true, username: authorization.name, uuid: authorization.uuid };
   } catch (error) {
     return { ok: false, error: error?.message || "Microsoft hesabı doğrulanamadı." };
   }
