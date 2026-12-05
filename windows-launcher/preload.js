@@ -4,6 +4,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("slime", {
   status: () => ipcRenderer.invoke("app:status"),
+  siteOverview: () => ipcRenderer.invoke("site:overview"),
   login: () => ipcRenderer.invoke("account:login"),
   logout: () => ipcRenderer.invoke("account:logout"),
   versions: () => ipcRenderer.invoke("game:versions"),
