@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: slime-mc-windows-exe
+  group: slime-mc-windows-exe-v2
   cancel-in-progress: true
 
 jobs:
