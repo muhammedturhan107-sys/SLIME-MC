@@ -1,48 +1,44 @@
 # SLIME MC Windows Launcher
 
-Separate Windows desktop launcher project. It does not replace or modify the Android MojoLauncher/APK build.
+Windows desktop launcher for SLIME MC. The Android MojoLauncher project remains separate; this Windows app uses Minecraft Launcher Core because MojoLauncher is designed for Android.
 
-## Local development
+## Build locally (Windows 10/11 x64)
 
 Requirements:
-- Windows 10/11 x64
 - Node.js 22+
-- Java 21 for Minecraft 1.20.5+ (or a compatible Java runtime for the selected game version)
+- Internet connection
 - A Microsoft account that owns Minecraft: Java Edition
 
 Commands:
 
-```powershell
-npm install
-npm start
-```
+    npm install
+    npm start
+    npm run dist
 
-Build Windows installer and portable executable:
+Outputs are written to release/:
+- NSIS installer: SLIME-MC-1.1.0-x64.exe
+- Portable executable: SLIME-MC-Portable-1.1.0-x64.exe
 
-```powershell
-npm run dist
-```
+## Included
 
-Outputs are written to `release/`:
-- NSIS installer: `SLIME-MC-1.0.0-x64.exe`
-- Portable executable: `SLIME-MC-Portable-1.0.0-x64.exe`
+- Microsoft sign-in through MSMC; SLIME MC never asks for the Microsoft password.
+- Encrypted local account-token storage through Electron safeStorage.
+- Official Mojang release manifest for version selection.
+- Automatic compatible Eclipse Temurin JRE download when Java is not configured.
+- Minecraft installation and launch through Minecraft Launcher Core.
+- Extended download timeout and a persistent game cache to reduce interrupted-download problems.
+- Download progress and retry-friendly error messages.
+- RAM settings, optional Java path and quick-play server address.
+- Live connection check and announcements from https://slime-mc-backend.onrender.com
+- Website links restricted to the official SLIME MC HTTPS origin.
 
-## Current implementation
+## Important test notes
 
-- Microsoft account sign-in through MSMC; no Microsoft password is requested by SLIME MC.
-- The Minecraft account token is encrypted with Electron safeStorage on the local Windows account.
-- Official Mojang release manifest is used for the version list.
-- Vanilla release downloads and launch are handled by Minecraft Launcher Core.
-- RAM selection, optional Java executable path, and optional quick-play server address.
-- Context-isolated renderer; game launch and account operations are handled in the main process.
-
-## Limitations to test before public release
-
-- A Microsoft account that owns Minecraft: Java Edition is required. Offline/cracked authentication is not provided.
-- Java is not bundled. The selected Minecraft version needs a compatible Java runtime installed on the PC; Java 21 is recommended for modern versions.
-- This first Windows build targets x64 only. Windows ARM64 is not included.
-- Microsoft sign-in and first game download require internet access.
+- Minecraft Java Edition entitlement is required.
+- The first Java and Minecraft downloads require internet access and sufficient free disk space.
+- Java is downloaded from the Eclipse Adoptium API. Minecraft files are downloaded by Minecraft Launcher Core from Mojang/Minecraft metadata and asset hosts.
+- The build workflow checks JavaScript syntax, creates the Windows x64 installer and portable EXE, verifies both outputs, and uploads them as a GitHub Actions artifact.
+- A successful CI build verifies packaging, not Microsoft sign-in or a real Minecraft session. Those still require a Windows PC and a licensed account for end-to-end testing.
 - The executable is unsigned unless a Windows code-signing certificate is configured. Windows SmartScreen may show an unknown-publisher warning.
-- Real-world Microsoft authentication and Minecraft launch tests must be completed on a Windows PC before calling the build production-ready.
 
 Minecraft is a trademark of Mojang Studios. SLIME MC is an independent launcher and is not affiliated with Mojang or Microsoft.
