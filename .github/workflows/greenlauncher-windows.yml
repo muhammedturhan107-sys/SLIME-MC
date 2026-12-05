@@ -1,0 +1,101 @@
+name: SLIME MC GreenLauncher Windows Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "greenlauncher-custom/**"
+      - ".github/workflows/greenlauncher-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slime-greenlauncher-windows
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout SLIME MC customization
+        uses: actions/checkout@v4
+
+      - name: Checkout GreenLauncher upstream
+        uses: actions/checkout@v4
+        with:
+          repository: Despical/GreenLauncher
+          ref: main
+          path: upstream
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: upstream/pnpm-lock.yaml
+
+      - name: Apply SLIME MC customization
+        shell: pwsh
+        run: |
+          Copy-Item -Force greenlauncher-custom/slime-theme.css upstream/src/renderer/src/slime-theme.css
+          node greenlauncher-custom/prepare.mjs upstream
+
+      - name: Install locked dependencies
+        working-directory: upstream
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate translations and core behavior
+        working-directory: upstream
+        shell: pwsh
+        run: |
+          node scripts/check-i18n.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $checks = @(
+            'scripts/test-accounts.cjs',
+            'scripts/test-profile-sessions.cjs',
+            'scripts/test-playtime.cjs',
+            'scripts/test-servers-custom.cjs',
+            'scripts/test-custom-client-icons.cjs',
+            'scripts/test-profile-server-sync.cjs',
+            'scripts/test-worlds.cjs',
+            'scripts/test-updater.cjs',
+            'scripts/test-portable-updater.cjs',
+            'scripts/test-release-notes.cjs',
+            'scripts/test-error-log.cjs'
+          )
+          foreach ($check in $checks) {
+            node $check
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Build and package Windows installer
+        working-directory: upstream
+        run: pnpm dist:setup
+
+      - name: Verify installer output
+        shell: pwsh
+        run: |
+          $file = Get-Item "upstream/release/SLIME MC Setup 1.0.0.exe" -ErrorAction SilentlyContinue
+          if (-not $file) {
+            $file = Get-ChildItem "upstream/release" -Filter "*.exe" | Where-Object { $_.Name -like "*Setup*" } | Select-Object -First 1
+          }
+          if (-not $file) { throw "Windows installer EXE was not produced." }
+          if ($file.Length -lt 50000000) { throw "Installer is unexpectedly small: $($file.Length) bytes" }
+          Get-FileHash $file.FullName -Algorithm SHA256
+          "Verified installer: $($file.Name) ($($file.Length) bytes)" | Out-Host
+
+      - name: Upload verified Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SLIME-MC-Windows-Installer
+          path: upstream/release/*Setup*.exe
+          if-no-files-found: error
+          retention-days: 14
