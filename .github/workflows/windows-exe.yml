@@ -19,7 +19,7 @@ jobs:
   build:
     name: Build Windows x64 installer and portable EXE
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: windows-launcher
@@ -34,6 +34,9 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Check JavaScript syntax
+        run: npm run check
 
       - name: Build Windows packages
         run: npm run dist
