@@ -161,6 +161,7 @@ function requiredJavaMajor(version) {
   if (!match) return 21;
   const first = Number(match[1]);
   const second = Number(match[2] || 0);
+  if (first >= 26) return 25;
   if (first >= 21) return 21;
   if (first === 20) return second >= 5 ? 21 : 17;
   if (first >= 18) return 17;
