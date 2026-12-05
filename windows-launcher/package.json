@@ -36,10 +36,20 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
-      "artifactName": "SLIME-MC-\${version}-\${arch}.\${ext}"
+      "artifactName": "SLIME-MC-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -50,7 +60,7 @@
       "shortcutName": "SLIME MC"
     },
     "portable": {
-      "artifactName": "SLIME-MC-Portable-\${version}-\${arch}.\${ext}"
+      "artifactName": "SLIME-MC-Portable-${version}-${arch}.${ext}"
     }
   }
 }
