@@ -1,0 +1,63 @@
+name: SLIME MC Windows EXE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows-launcher/**'
+      - '.github/workflows/windows-exe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slime-mc-windows-exe
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Windows x64 installer and portable EXE
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: windows-launcher
+    steps:
+      - name: Checkout SLIME MC
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: windows-launcher/package-lock.json
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build Windows packages
+        run: npm run dist
+
+      - name: Verify EXE outputs
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path release -Filter *.exe -File
+          if ($files.Count -lt 2) {
+            throw "Expected NSIS installer and portable EXE; found $($files.Count)."
+          }
+          $files | ForEach-Object {
+            if ($_.Length -lt 10MB) {
+              throw "Unexpectedly small executable: $($_.Name)"
+            }
+            Get-FileHash $_.FullName -Algorithm SHA256 | Format-List
+          }
+
+      - name: Upload Windows EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: SLIME-MC-Windows-EXE
+          path: windows-launcher/release/*.exe
+          if-no-files-found: error
+          retention-days: 14
