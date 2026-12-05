@@ -14,15 +14,21 @@
       <div class="side-label">MENÜ</div>
       <button class="nav active" data-target="home">⌂ <span>Ana sayfa</span></button>
       <button class="nav" data-target="settings">⚙ <span>Ayarlar</span></button>
-      <div class="sidebar-bottom"><span class="online-dot"></span> Launcher hazır <small id="appVersion">v1.0.0</small></div>
+      <button class="nav" id="openSiteButton">↗ <span>SLIME MC Web</span></button>
+      <div class="sidebar-bottom"><span class="online-dot"></span> Launcher hazır <small id="appVersion">v1.1.0</small></div>
     </aside>
     <main class="main">
       <header class="topbar"><div><span class="eyebrow">MINECRAFT JAVA EDITION</span><h1>Oyuna hazır mısın?</h1></div><div class="account" id="accountArea"><span class="avatar">?</span><span id="accountName">Hesap bağlı değil</span><button id="loginButton" class="outline">Microsoft ile giriş</button></div></header>
       <section id="home" class="page active-page">
         <div class="hero">
-          <div class="hero-copy"><span class="tag">SLIME MC • WINDOWS</span><h2>Kendi dünyana<br><em>adım at.</em></h2><p>Minecraft sürümünü seç, hesabınla giriş yap ve maceraya başla.</p><div class="hero-meta"><span>● Microsoft hesabı</span><span>● Sürüm seçimi</span><span>● Hızlı sunucu bağlantısı</span></div></div>
+          <div class="hero-copy"><span class="tag">SLIME MC • WINDOWS</span><h2>Kendi dünyana<br><em>adım at.</em></h2><p>Minecraft sürümünü seç, hesabınla giriş yap ve maceraya başla.</p><div class="hero-meta"><span>● Microsoft hesabı</span><span>● Sürüm seçimi</span><span>● Otomatik Java kurulumu</span></div></div>
           <div class="hero-orb"><div class="cube"></div><div class="orb-glow"></div></div>
         </div>
+        <section class="panel site-panel">
+          <div class="panel-heading"><div><span class="eyebrow">RESMÎ SLIME MC BAĞLANTISI</span><h3>Web sitesi ve duyurular</h3></div><span class="status-pill working" id="siteConnection">BAĞLANTI KONTROL EDİLİYOR</span></div>
+          <div id="announcementList" class="announcement-list"><p class="site-empty">Web sitesi kontrol ediliyor…</p></div>
+          <button id="siteOpenInline" class="outline">SLIME MC web sitesini aç ↗</button>
+        </section>
         <div class="content-grid">
           <section class="panel play-panel">
             <div class="panel-heading"><div><span class="eyebrow">OYUN KURULUMU</span><h3>Minecraft'ı başlat</h3></div><span class="status-pill" id="gameStatus">HAZIR</span></div>
@@ -37,16 +43,16 @@
           </section>
           <section class="panel info-panel">
             <span class="eyebrow">SLIME MC BİLGİ</span><h3>Tek yerden kontrol.</h3>
-            <div class="info-item"><span class="info-icon">◈</span><div><strong>Güvenli oturum</strong><p>Microsoft girişi ayrı pencerede açılır. Hesap bilgileri şifrelenerek saklanır.</p></div></div>
-            <div class="info-item"><span class="info-icon">⬇</span><div><strong>Otomatik dosya kurulumu</strong><p>Seçilen Minecraft sürümünün gerekli oyun dosyaları ilk başlatmada indirilir.</p></div></div>
+            <div class="info-item"><span class="info-icon">◈</span><div><strong>Güvenli oturum</strong><p>Microsoft girişi ayrı pencerede açılır. Hesap bilgileri Windows güvenli depolamasında şifrelenir.</p></div></div>
+            <div class="info-item"><span class="info-icon">⬇</span><div><strong>Otomatik Java ve oyun kurulumu</strong><p>Uygun Java çalışma zamanı eksikse resmî Eclipse Temurin dağıtımından indirilir. Minecraft dosyaları otomatik hazırlanır.</p></div></div>
             <div class="info-item"><span class="info-icon">⌁</span><div><strong>Hızlı sunucu bağlantısı</strong><p>Sunucu adresini girerek oyun açılışında çok oyunculu sunucuya geçebilirsin.</p></div></div>
-            <div class="notice">Minecraft Java Edition lisansı ve uyumlu Java çalışma zamanı gerekir. Modern sürümler için Java 21 önerilir.</div>
+            <div class="notice">Minecraft Java Edition lisansı gerekir. İlk kurulumda internet bağlantısı ve yeterli boş disk alanı gerekir. İndirme kesilirse OYNA düğmesiyle tekrar deneyebilirsin.</div>
           </section>
         </div>
         <section class="panel log-panel"><div class="panel-heading"><h3>Başlatıcı günlüğü</h3><button id="clearLog" class="text-button">Temizle</button></div><div id="log" class="log"><div>SLIME MC hazır. Microsoft hesabınla giriş yapabilirsin.</div></div></section>
       </section>
       <section id="settings" class="page">
-        <section class="panel settings-panel"><span class="eyebrow">TERCİHLER</span><h3>Oyun ayarları</h3><label for="javaPath">Java çalıştırılabilir dosyası <small>(boş bırakılırsa sistem Java'sı kullanılır)</small></label><input id="javaPath" type="text" placeholder="C:\Program Files\Java\jdk-21\bin\javaw.exe"><div class="notice">Java yolu yalnızca Minecraft'ın çalıştırılacağı bilgisayarda geçerlidir. Java kurulumu bu pakete gömülü değildir.</div><button id="saveSettings" class="outline">Ayarları kaydet</button><p id="settingsMessage" class="hint"></p></section>
+        <section class="panel settings-panel"><span class="eyebrow">TERCİHLER</span><h3>Oyun ayarları</h3><label for="javaPath">Özel Java çalıştırılabilir dosyası <small>(boş bırakılırsa uyumlu Java otomatik kurulur)</small></label><input id="javaPath" type="text" placeholder="C:\Program Files\Java\bin\javaw.exe"><div class="notice">Java yolu yalnızca bu bilgisayarda geçerlidir. Otomatik kurulum Java sürümünü seçilen Minecraft sürümüne göre belirler.</div><button id="saveSettings" class="outline">Ayarları kaydet</button><p id="settingsMessage" class="hint"></p></section>
       </section>
       <footer>SLIME MC Windows Launcher <span>•</span> Minecraft, Mojang ve Microsoft markaları ilgili sahiplerine aittir.</footer>
     </main>
