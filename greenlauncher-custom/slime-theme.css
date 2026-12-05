@@ -1,0 +1,87 @@
+/* SLIME MC horizontal desktop skin — layered over upstream GreenLauncher styles. */
+:root {
+  --action-green: #55d66b;
+  --action-green-border: #39b957;
+  --action-green-hover: #6bea7f;
+  --action-green-hover-border: #55d66b;
+  --grass: #55d66b;
+  --grass-hover: #6bea7f;
+  --grass-dark: #168b3b;
+  --canvas: #080d0b;
+  --chrome: #080d0b;
+  --sidebar: #0d1711;
+  --surface: #101d15;
+  --surface-high: #19291e;
+  --field: #0a120d;
+  --border: #23432d;
+  --border-soft: #1b3523;
+  --text: #e9f7ec;
+  --muted: #9bb6a1;
+  --subtle: #6d8b75;
+  --dropdown-surface: #101d15;
+}
+body, .app-shell { background: #080d0b; }
+.titlebar { background: #080d0b; border-bottom-color: #1b3523; }
+.sidebar {
+  width: 214px;
+  padding: 22px 13px 16px;
+  background: linear-gradient(180deg, #102017 0%, #0a120d 100%);
+  border-right-color: #1b3523;
+}
+.brand { margin: 0 10px 15px; }
+.brand strong { color: #e9f7ec; letter-spacing: -.7px; }
+.brand span { color: #72d986; }
+.brand-separator { background: linear-gradient(90deg, #2e6740, #1b3523 78%, transparent); }
+.side-nav { gap: 4px; }
+.side-nav button { height: 42px; border-radius: 8px; color: #b4cdb9; }
+.side-nav button:hover { background: #17291c; color: #fff; }
+.side-nav button.active {
+  color: #f2fff4;
+  background: linear-gradient(90deg, #183d24, #14271a);
+  box-shadow: inset 3px 0 0 #55d66b;
+}
+.main-content { background: #080d0b; }
+.home-hero { min-height: 350px; }
+.hero-shade {
+  background:
+    linear-gradient(90deg, rgba(5,14,8,.98) 0%, rgba(7,20,11,.88) 34%, rgba(7,20,11,.35) 76%, rgba(7,20,11,.12) 100%),
+    linear-gradient(0deg, #080d0b 0%, transparent 31%);
+}
+.hero-content { width: min(720px, 82%); padding: clamp(36px, 5vw, 68px) clamp(28px, 4vw, 64px); }
+.hero-content h1 { color: #f0fff2; letter-spacing: -2.5px; }
+.hero-content h1 em { color: #65e47a; }
+.hero-content p { color: #c0d9c6; }
+.play-button {
+  min-width: 210px;
+  border-color: #79ed8b;
+  background: linear-gradient(135deg, #55d66b, #2da94b);
+  color: #07130a;
+  box-shadow: 0 4px 0 #176b30, 0 12px 26px #0008;
+}
+.play-button:hover:not(:disabled) { background: linear-gradient(135deg, #79ed8b, #48c962); }
+.home-bottom { grid-template-columns: minmax(280px, .92fr) minmax(320px, 1.08fr); background: #080d0b; }
+.launch-panel, .latest-panel {
+  border-color: #23432d;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #122219, #0d1711);
+}
+.latest-art { background: #1a3020; }
+.latest-info > span { color: #65d77a; }
+.latest-panel > button { border-color: #376b45; background: #1a3020; color: #e9f7ec; }
+.latest-panel > button:hover:not(:disabled) { background: #24462d; }
+.dropdown-trigger { border-color: #31573a; background: #0a120d; }
+.dropdown-trigger:hover, .custom-dropdown.open .dropdown-trigger { border-color: #55d66b; }
+.dropdown-menu { border-color: #31573a; background: #122219; }
+.dropdown-options button:hover, .dropdown-options button[aria-selected="true"] { background: #1b3823; }
+.account-tile { border-color: #23432d; background: #122219; }
+.account-tile:hover { background: #1a3020; }
+.titlebar-actions button:hover { background: #17291c; color: #f2fff4; }
+@media (min-width: 1200px) {
+  .home-bottom { grid-template-columns: minmax(300px, .85fr) minmax(360px, 1.15fr); }
+}
+@media (max-width: 900px) {
+  .sidebar { width: 184px; padding-inline: 9px; }
+  .brand { margin-inline: 7px; }
+  .home-bottom { grid-template-columns: 1fr; }
+  .hero-content { width: 92%; }
+}
