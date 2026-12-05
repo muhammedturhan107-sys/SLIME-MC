@@ -1,5 +1,6 @@
 "use strict";
 
+const SITE_URL = "https://slime-mc-backend.onrender.com";
 const $ = id => document.getElementById(id);
 const state = { signedIn: false, launching: false, running: false };
 const saved = (() => { try { return JSON.parse(localStorage.getItem("slime-settings") || "{}"); } catch { return {}; } })();
@@ -20,7 +21,8 @@ function refreshPlayButton() {
   $("playButton").disabled = !state.signedIn || state.launching || state.running || !$("versionSelect").value;
   if (!state.signedIn) $("playHint").textContent = "Devam etmek için Microsoft hesabınla giriş yap.";
   else if (state.running) $("playHint").textContent = "Minecraft açık. Oyunu kapattığında tekrar başlatabilirsin.";
-  else $("playHint").textContent = "Hazırsın. OYNA düğmesi Minecraft'ı indirip başlatır.";
+  else if (state.launching) $("playHint").textContent = "Java ve Minecraft dosyaları hazırlanıyor…";
+  else $("playHint").textContent = "Hazırsın. OYNA düğmesi eksik dosyaları indirip Minecraft'ı başlatır.";
 }
 
 async function loadVersions() {
@@ -38,10 +40,55 @@ async function loadVersions() {
     log("Minecraft sürümleri yüklendi. En yeni kararlı sürüm: " + data.latest);
   } catch (error) {
     select.innerHTML = '<option value="">Sürüm listesi alınamadı</option>';
-    log(error.message);
+    log("Sürüm listesi alınamadı: " + error.message);
   }
   refreshPlayButton();
 }
+
+async function loadSiteOverview() {
+  try {
+    const data = await window.slime.siteOverview();
+    $("siteConnection").textContent = data.online ? "● WEB SİTESİ ÇEVRİMİÇİ" : "● WEB SİTESİNE ULAŞILAMIYOR";
+    $("siteConnection").className = "status-pill " + (data.online ? "running" : "error");
+    const root = $("announcementList");
+    root.replaceChildren();
+    if (!data.newsAvailable) {
+      const message = document.createElement("p");
+      message.className = "site-empty";
+      message.textContent = "Duyurular şu anda alınamadı. Web sitesini açarak tekrar kontrol edebilirsin.";
+      root.append(message);
+      return;
+    }
+    if (!data.announcements.length) {
+      const message = document.createElement("p");
+      message.className = "site-empty";
+      message.textContent = "Henüz yayınlanmış duyuru yok.";
+      root.append(message);
+      return;
+    }
+    for (const item of data.announcements) {
+      const article = document.createElement("article");
+      article.className = "announcement-item";
+      const heading = document.createElement("strong");
+      heading.textContent = String(item.title || "SLIME MC duyurusu");
+      const body = document.createElement("p");
+      body.textContent = String(item.body || "");
+      article.append(heading, body);
+      root.append(article);
+    }
+  } catch (error) {
+    $("siteConnection").textContent = "● BAĞLANTI KONTROL EDİLEMEDİ";
+    $("siteConnection").className = "status-pill error";
+    log("SLIME MC web bağlantısı kontrol edilemedi: " + error.message);
+  }
+}
+
+async function openSlimeSite() {
+  const ok = await window.slime.openExternal(SITE_URL);
+  if (!ok) log("Web sitesi açılamadı. Bağlantıyı kontrol et.");
+}
+$("openSiteButton").addEventListener("click", openSlimeSite);
+$("siteOpenInline").addEventListener("click", openSlimeSite);
 
 async function refreshAccount() {
   const info = await window.slime.status();
@@ -94,8 +141,8 @@ $("playButton").addEventListener("click", async () => {
   state.launching = true;
   $("playButton").disabled = true;
   setStatus("HAZIRLANIYOR", "working");
-  $("progressText").textContent = "Minecraft hazırlanıyor…";
-  $("progressPercent").textContent = "—";
+  $("progressText").textContent = "Java ve Minecraft hazırlanıyor…";
+  $("progressPercent").textContent = "…";
   $("progressBar").style.width = "3%";
   const result = await window.slime.launch({
     version: $("versionSelect").value,
@@ -106,8 +153,8 @@ $("playButton").addEventListener("click", async () => {
   });
   state.launching = false;
   if (!result.ok) {
-    setStatus("HATA", "error");
-    $("progressText").textContent = "Başlatma başarısız";
+    setStatus("TEKRAR DENE", "error");
+    $("progressText").textContent = "İşlem tamamlanamadı";
     log(result.error);
   }
   refreshPlayButton();
@@ -121,10 +168,13 @@ $("saveSettings").addEventListener("click", () => {
 });
 
 $("clearLog").addEventListener("click", () => { $("log").replaceChildren(); });
-document.querySelectorAll(".nav").forEach(button => button.addEventListener("click", () => {
-  document.querySelectorAll(".nav").forEach(item => item.classList.toggle("active", item === button));
-  document.querySelectorAll(".page").forEach(page => page.classList.toggle("active-page", page.id === button.dataset.target));
-}));
+document.querySelectorAll(".nav").forEach(button => {
+  if (!button.dataset.target) return;
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".nav").forEach(item => item.classList.toggle("active", item === button));
+    document.querySelectorAll(".page").forEach(page => page.classList.toggle("active-page", page.id === button.dataset.target));
+  });
+});
 $("javaPath").value = saved.javaPath || "";
 
 window.slime.onLog(log);
@@ -158,6 +208,5 @@ window.slime.onProgress(data => {
 });
 
 (async () => {
-  await refreshAccount();
-  await loadVersions();
+  await Promise.all([refreshAccount(), loadVersions(), loadSiteOverview()]);
 })();
