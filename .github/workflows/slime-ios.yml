@@ -49,6 +49,22 @@ jobs:
           chmod +x ios-slime/brand.sh
           ./ios-slime/brand.sh ios-src
 
+      - name: Patch missing Mach declarations for current iOS SDK
+        working-directory: ios-src/Natives
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("JavaLauncher.m")
+          s = p.read_text()
+          marker = "#include <dirent.h>\n"
+          additions = "#include <mach/mach.h>\n#include <mach/mach_init.h>\n#include <mach/task.h>\n"
+          if additions not in s:
+              if marker not in s:
+                  raise SystemExit("JavaLauncher.m include anchor not found")
+              s = s.replace(marker, marker + additions, 1)
+              p.write_text(s)
+          PY
+
       - name: Build standard and slimmed IPA
         working-directory: ios-src
         run: |
