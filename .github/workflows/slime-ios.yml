@@ -95,7 +95,7 @@ jobs:
           code = nav.read_text()
           import re
           code, picker_count = re.subn(
-              r'initForOpeningContentTypes:@\[\[UTType typeWithMIMEType:@"application/java-archive"\]\]\\s+asCopy:YES',
+              r'initForOpeningContentTypes:@\[\[UTType typeWithMIMEType:@"application/java-archive"\]\]\s+asCopy:YES',
               'initWithDocumentTypes:@[@"com.sun.java-archive"] inMode:UIDocumentPickerModeImport',
               code,
               count=1,
