@@ -75,6 +75,20 @@ jobs:
               raise SystemExit("Unsupported sharesBackground reference remains in LauncherProfilesViewController.m")
           print(f"Removed iOS 19 sharesBackground block: {removed}")
           profiles.write_text(ps)
+
+          # Avoid a hard link against the private UIKit symbol, which is absent
+          # from older iOS SDK link stubs. Resolve it dynamically when present.
+          for name in ("LauncherNavigationController.m", "PickTextField.m"):
+              source = Path(name)
+              code = source.read_text()
+              if "#include <dlfcn.h>" not in code:
+                  code = "#include <dlfcn.h>\\n" + code
+              old = "_UISolariumEnabled && _UISolariumEnabled()"
+              new = '({ BOOL (*solariumEnabled)(void) = (BOOL (*)(void))dlsym(RTLD_DEFAULT, "_UISolariumEnabled"); solariumEnabled ? solariumEnabled() : NO; })'
+              if old not in code:
+                  raise SystemExit(f"Expected UIKit private-symbol call not found in {name}")
+              code = code.replace(old, new)
+              source.write_text(code)
           p.write_text(s)
           PY
 
