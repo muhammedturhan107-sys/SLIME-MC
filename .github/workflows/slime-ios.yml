@@ -76,8 +76,7 @@ jobs:
           print(f"Removed iOS 19 sharesBackground block: {removed}")
           profiles.write_text(ps)
 
-          # Avoid a hard link against the private UIKit symbol, which is absent
-          # from older iOS SDK link stubs. Resolve it dynamically when present.
+          # Resolve the optional private UIKit symbol dynamically.
           for name in ("LauncherNavigationController.m", "PickTextField.m"):
               source = Path(name)
               code = source.read_text()
@@ -89,6 +88,17 @@ jobs:
                   raise SystemExit(f"Expected UIKit private-symbol call not found in {name}")
               code = code.replace(old, new)
               source.write_text(code)
+
+          # Use the legacy document-type initializer to avoid UTType forward-declaration
+          # issues with this upstream Objective-C target and the pinned SDK.
+          nav = Path("LauncherNavigationController.m")
+          code = nav.read_text()
+          old_picker = 'initForOpeningContentTypes:@[[UTType typeWithMIMEType:@"application/java-archive"]]\\n        asCopy:YES'
+          new_picker = 'initWithDocumentTypes:@[@"com.sun.java-archive"] inMode:UIDocumentPickerModeImport'
+          if old_picker not in code:
+              raise SystemExit("Document picker initializer anchor not found")
+          code = code.replace(old_picker, new_picker)
+          nav.write_text(code)
           p.write_text(s)
           PY
 
