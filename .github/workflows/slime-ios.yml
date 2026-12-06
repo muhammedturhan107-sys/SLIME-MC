@@ -64,9 +64,16 @@ jobs:
               s = s.replace(marker, marker + additions, 1)
           profiles = Path("LauncherProfilesViewController.m")
           ps = profiles.read_text()
-          unsupported = "    if(@available(iOS 19.0, *)) {\\n        self.createButtonItem.sharesBackground = NO;\\n    }\\n"
-          if unsupported in ps:
-              ps = ps.replace(unsupported, "")
+          import re
+          ps, removed = re.subn(
+              r"(?ms)^\\s*if\\s*\\(@available\\(iOS\\s+19\\.0,\\s*\\*\\)\\)\\s*\\{\\s*self\\.createButtonItem\\.sharesBackground\\s*=\\s*NO;\\s*\\}\\s*",
+              "",
+              ps,
+              count=1,
+          )
+          if "sharesBackground" in ps:
+              raise SystemExit("Unsupported sharesBackground reference remains in LauncherProfilesViewController.m")
+          print(f"Removed iOS 19 sharesBackground block: {removed}")
           profiles.write_text(ps)
           p.write_text(s)
           PY
