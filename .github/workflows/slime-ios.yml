@@ -62,7 +62,13 @@ jobs:
               if marker not in s:
                   raise SystemExit("JavaLauncher.m include anchor not found")
               s = s.replace(marker, marker + additions, 1)
-              p.write_text(s)
+          profiles = Path("LauncherProfilesViewController.m")
+          ps = profiles.read_text()
+          unsupported = "    if(@available(iOS 19.0, *)) {\\n        self.createButtonItem.sharesBackground = NO;\\n    }\\n"
+          if unsupported in ps:
+              ps = ps.replace(unsupported, "")
+          profiles.write_text(ps)
+          p.write_text(s)
           PY
 
       - name: Build standard and slimmed IPA
