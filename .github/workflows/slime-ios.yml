@@ -51,16 +51,14 @@ jobs:
 
       - name: Build standard and slimmed IPA
         working-directory: ios-src
-        env:
-          BOOTJDK: ${{ env.JAVA_HOME }}/bin
         run: |
+          export BOOTJDK="$JAVA_HOME/bin"
           gmake -j2 package PLATFORM=2 SLIMMED=1
 
       - name: Build TrollStore JIT packages
         working-directory: ios-src
-        env:
-          BOOTJDK: ${{ env.JAVA_HOME }}/bin
         run: |
+          export BOOTJDK="$JAVA_HOME/bin"
           gmake -j2 package PLATFORM=2 SLIMMED=1 TROLLSTORE_JIT_ENT=1
 
       - name: Verify IPA outputs and generate checksums
