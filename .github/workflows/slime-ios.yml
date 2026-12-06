@@ -37,7 +37,7 @@ jobs:
       - name: Install native build tools
         run: |
           brew update
-          brew install cmake ldid gmake
+          brew install cmake ldid make
           xcode-select -p
           xcrun --sdk iphoneos --show-sdk-path
           cmake --version
