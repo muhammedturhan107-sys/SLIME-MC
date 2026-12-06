@@ -81,7 +81,7 @@ jobs:
               source = Path(name)
               code = source.read_text()
               if "#include <dlfcn.h>" not in code:
-                  code = "#include <dlfcn.h>\\n" + code
+                  code = chr(10).join(["#include <dlfcn.h>", code])
               old = "_UISolariumEnabled && _UISolariumEnabled()"
               new = '({ BOOL (*solariumEnabled)(void) = (BOOL (*)(void))dlsym(RTLD_DEFAULT, "_UISolariumEnabled"); solariumEnabled ? solariumEnabled() : NO; })'
               if old not in code:
@@ -93,11 +93,15 @@ jobs:
           # issues with this upstream Objective-C target and the pinned SDK.
           nav = Path("LauncherNavigationController.m")
           code = nav.read_text()
-          old_picker = 'initForOpeningContentTypes:@[[UTType typeWithMIMEType:@"application/java-archive"]]\\n        asCopy:YES'
-          new_picker = 'initWithDocumentTypes:@[@"com.sun.java-archive"] inMode:UIDocumentPickerModeImport'
-          if old_picker not in code:
-              raise SystemExit("Document picker initializer anchor not found")
-          code = code.replace(old_picker, new_picker)
+          import re
+          code, picker_count = re.subn(
+              r'initForOpeningContentTypes:@\\[\\[UTType typeWithMIMEType:@"application/java-archive"\\]\\]\\s+asCopy:YES',
+              'initWithDocumentTypes:@[@"com.sun.java-archive"] inMode:UIDocumentPickerModeImport',
+              code,
+              count=1,
+          )
+          if picker_count != 1:
+              raise SystemExit("Document picker initializer not found or changed upstream")
           nav.write_text(code)
           p.write_text(s)
           PY
